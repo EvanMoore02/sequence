@@ -37,7 +37,7 @@ function SequenceShapeIcon({ shape }: { shape: string }) {
   </svg>;
 }
 
-function TileImage({ tile }: { tile: VisualShape[] }) {
+export function TileImage({ tile }: { tile: VisualShape[] }) {
   return <div className={'visual-pieces' + (tile.length>1?' multiple':'')}>
     {tile.map((shape,index)=><span key={index} className={'visual-token '+(tile.length===1&&shape.slot===undefined?'solo':'slot-'+(shape.slot??index))}><ShapeIcon shape={shape}/></span>)}
   </div>;

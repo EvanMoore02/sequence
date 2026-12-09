@@ -76,3 +76,4 @@ html[data-text-size=large] body{zoom:1.08}:root[data-contrast=high]{--line:#555f
 @keyframes streak-glow{50%{color:#c18c28;transform:scale(1.12)}}
 @keyframes perfect-sparkle{0%{opacity:0;transform:translate(-50%,-8px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.numbers>.tile,.tile.success,.tile.missed,.score,.summary div:nth-child(4) strong,.perfect-results .resulthero::after{animation:none!important}.steps i{transition:none}}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
