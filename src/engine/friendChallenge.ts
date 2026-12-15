@@ -15,13 +15,3 @@ export function createChallengeSeed(): number {
   return values[0];
 }
 
-export function makeScoreCode(date: string, points: number): string {
-  return 'SEQ-' + date.replaceAll('-', '') + '-' + Math.max(0, Math.min(500, Math.round(points)));
-}
-
-export function readScoreCode(value: string, expectedDate: string): number | null {
-  const match = /^SEQ-(\d{8})-(\d{1,3})$/i.exec(value.trim());
-  if (!match || match[1] !== expectedDate.replaceAll('-', '')) return null;
-  const points = Number(match[2]);
-  return points <= 500 ? points : null;
-}
