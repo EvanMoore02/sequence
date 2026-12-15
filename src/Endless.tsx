@@ -8,7 +8,6 @@ import { playerDifficultyForRating } from './engine/difficulty';
 import useEnterToAdvance from './useEnterToAdvance';
 import WhyThisWorks from './WhyThisWorks';
 import './Endless.css';
-import { seededPuzzleRandom, type TimedFriendChallenge } from './engine/friendChallenge';
 
 type Mode = 'classic' | 'timed';
 type Outcome = 'solved' | 'missed' | 'over' | null;
@@ -29,17 +28,10 @@ type Run = {
   recent: string[];
   outcome: Outcome;
   pointsEarned: number;
-  friendChallenge?: TimedFriendChallenge;
-  friendPuzzleIndex?: number;
 };
 type AnswerAttempt = { puzzle: GeneratedPuzzle; submitted: string; answer: string; correct: boolean; points: number };
-type Save = { best: number; timedBest: number; run: Run | null; history: AnswerAttempt[]; day: string };
+type Save = { best: number; timedBest: number; run: Run | null; history: AnswerAttempt[] };
 type AnswerFeedback = 'correct' | 'wrong';
-
-function localDayKey(): string {
-  const now = new Date();
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-}
 
 function FeedbackMark({ kind, inline = false }: { kind: AnswerFeedback; inline?: boolean }) {
   const Icon = kind === 'correct' ? Check : CloseIcon;
@@ -52,22 +44,19 @@ const TIMED_RUN_SECONDS = 180;
 function read(): Save {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<Save> | null;
-    const day = localDayKey();
-    if (!value) return { best: 0, timedBest: 0, run: null, history: [], day };
-    if (value.day && value.day !== day) return { best: value.best ?? 0, timedBest: value.timedBest ?? 0, run: null, history: [], day };
+    if (!value) return { best: 0, timedBest: 0, run: null, history: [] };
     const history = Array.isArray(value.history) ? value.history.map((entry) => ({
       ...entry,
       submitted: entry.submitted ?? entry.answer ?? '',
       correct: typeof entry.correct === 'boolean' ? entry.correct : true,
       points: entry.points ?? 0,
     })) : [];
-    if (!value.run) return { best: value.best ?? 0, timedBest: value.timedBest ?? 0, run: null, history, day };
+    if (!value.run) return { best: value.best ?? 0, timedBest: value.timedBest ?? 0, run: null, history };
     const oldRun = value.run as Run & { mode?: Mode; deadline?: number | null; remainingMs?: number | null; endReason?: EndReason };
     return {
       best: value.best ?? 0,
       timedBest: value.timedBest ?? 0,
       history,
-      day,
       run: {
         ...oldRun,
         mode: oldRun.mode === 'timed' ? 'timed' : 'classic',
@@ -77,17 +66,17 @@ function read(): Save {
       },
     };
   } catch {
-    return { best: 0, timedBest: 0, run: null, history: [], day: localDayKey() };
+    return { best: 0, timedBest: 0, run: null, history: [] };
   }
 }
 
-function newRun(mode: Mode, recent: string[] = [], friendChallenge?: TimedFriendChallenge): Run {
-  const puzzle = generatePuzzle('Easy', recent, friendChallenge ? seededPuzzleRandom(friendChallenge.seed, 0) : Math.random);
-  const remainingMs = mode === 'timed' ? (friendChallenge?.minutes ?? TIMED_RUN_SECONDS / 60) * 60 * 1000 : null;
+function newRun(mode: Mode, recent: string[] = []): Run {
+  const puzzle = generatePuzzle('Easy', recent);
+  const remainingMs = mode === 'timed' ? TIMED_RUN_SECONDS * 1000 : null;
   return {
     puzzle,
     mode,
-    deadline: remainingMs === null ? null : (friendChallenge?.startAt ?? Date.now()) + remainingMs,
+    deadline: remainingMs === null ? null : Date.now() + remainingMs,
     remainingMs,
     endReason: null,
     lives: 3,
@@ -100,12 +89,10 @@ function newRun(mode: Mode, recent: string[] = [], friendChallenge?: TimedFriend
     recent: [...recent, puzzle.id].slice(-30),
     outcome: null,
     pointsEarned: 0,
-    ...(friendChallenge ? { friendChallenge, friendPuzzleIndex: 0 } : {}),
   };
 }
 
 function saveRun(save: Save, run: Run): Save {
-  if (run.friendChallenge) return { ...save, run };
   return run.mode === 'timed'
     ? { ...save, timedBest: Math.max(save.timedBest, run.score), run }
     : { ...save, best: Math.max(save.best, run.score), run };
@@ -116,42 +103,18 @@ function formatTime(seconds: number): string {
   return Math.floor(safeSeconds / 60) + ':' + String(safeSeconds % 60).padStart(2, '0');
 }
 
-export default function Endless({ onExit, friendChallenge, onFriendFinished }: { onExit: () => void; friendChallenge?: TimedFriendChallenge; onFriendFinished?: (score: number, solved: number) => void }) {
-  const [save, setSave] = useState(() => {
-    if (!friendChallenge) return read();
-    return { best: 0, timedBest: 0, run: newRun('timed', [], friendChallenge), history: [], day: localDayKey() } as Save;
-  });
+export default function Endless({ onExit }: { onExit: () => void }) {
+  const [save, setSave] = useState(read);
   const [note, setNote] = useState('');
-  const [timeLeft, setTimeLeft] = useState((friendChallenge?.minutes ?? TIMED_RUN_SECONDS / 60) * 60);
+  const [timeLeft, setTimeLeft] = useState(TIMED_RUN_SECONDS);
   const [answerFeedback, setAnswerFeedback] = useState<AnswerFeedback | null>(null);
   const [reviewPuzzle, setReviewPuzzle] = useState<AnswerAttempt | null>(null);
   const answerFeedbackAt = useRef(0);
-  const submittedFriendResult = useRef('');
   const run = save.run;
 
   useEffect(() => {
-    if (friendChallenge) return;
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* Storage may be unavailable. */ }
-  }, [save, friendChallenge]);
-
-  useEffect(() => {
-    if (friendChallenge) return;
-    const now = new Date();
-    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-    const timer = window.setTimeout(() => {
-      const day = localDayKey();
-      setSave(current => current.day === day ? current : { ...current, day, run: null, history: [] });
-    }, Math.max(1, nextMidnight - Date.now() + 50));
-    return () => window.clearTimeout(timer);
-  }, [friendChallenge, save.day]);
-
-  useEffect(() => {
-    if (!run?.friendChallenge || run.outcome !== 'over' || !onFriendFinished) return;
-    const key = run.friendChallenge.lobbyId + ':' + run.friendChallenge.role;
-    if (submittedFriendResult.current === key) return;
-    submittedFriendResult.current = key;
-    onFriendFinished(run.score, run.solved);
-  }, [run?.outcome, run?.score, run?.solved, run?.friendChallenge?.lobbyId, run?.friendChallenge?.role, onFriendFinished]);
+  }, [save]);
 
   function expireTimedRun(deadline: number) {
     setSave((current) => {
@@ -191,12 +154,12 @@ export default function Endless({ onExit, friendChallenge, onFriendFinished }: {
     return () => window.clearInterval(interval);
   }, [run?.mode, run?.outcome, run?.deadline, run?.remainingMs]);
 
-  function begin(mode: Mode, recent = run?.recent ?? [], challenge = friendChallenge) {
-    const nextRun = newRun(mode, recent, challenge);
+  function begin(mode: Mode, recent = run?.recent ?? []) {
+    const nextRun = newRun(mode, recent);
     answerFeedbackAt.current = 0;
     setAnswerFeedback(null);
     setSave((current) => saveRun(current, nextRun));
-    setTimeLeft(mode === 'timed' ? (challenge?.minutes ?? TIMED_RUN_SECONDS / 60) * 60 : 0);
+    setTimeLeft(mode === 'timed' ? TIMED_RUN_SECONDS : 0);
     setNote('');
   }
 
@@ -244,8 +207,7 @@ export default function Endless({ onExit, friendChallenge, onFriendFinished }: {
       return;
     }
 
-    const friendPuzzleIndex = (run.friendPuzzleIndex ?? 0) + 1;
-    const puzzle = generatePuzzle(run.friendChallenge ? difficultyForSolvedCount(friendPuzzleIndex) : difficultyForSolvedCount(run.solved), run.recent, run.friendChallenge ? seededPuzzleRandom(run.friendChallenge.seed, friendPuzzleIndex) : Math.random);
+    const puzzle = generatePuzzle(difficultyForSolvedCount(run.solved), run.recent);
     setSave((current) => current.run ? saveRun(current, {
       ...current.run,
       puzzle,
@@ -259,7 +221,6 @@ export default function Endless({ onExit, friendChallenge, onFriendFinished }: {
       recent: [...current.run.recent, puzzle.id].slice(-30),
       outcome: null,
       pointsEarned: 0,
-      ...(current.run.friendChallenge ? { friendPuzzleIndex } : {}),
     }) : current);
     answerFeedbackAt.current = 0;
     setAnswerFeedback(null);
@@ -391,8 +352,8 @@ export default function Endless({ onExit, friendChallenge, onFriendFinished }: {
       ) : (
         <>
           <div className="endless-head">
-            <div><label>{run.friendChallenge ? 'FRIEND CHALLENGE · ' + run.friendChallenge.minutes + '-MINUTE' : run.mode === 'timed' ? 'TIMED ENDLESS' : 'ENDLESS MODE'} · {playerDifficultyForRating(puzzle!.difficulty).toUpperCase()}</label><h1>Puzzle {run.solved + 1}</h1></div>
-            {!run.friendChallenge && <span className="best"><Trophy size={14} />{best} best</span>}
+            <div><label>{run.mode === 'timed' ? 'TIMED ENDLESS' : 'ENDLESS MODE'} · {playerDifficultyForRating(puzzle!.difficulty).toUpperCase()}</label><h1>Puzzle {run.solved + 1}</h1></div>
+            <span className="best"><Trophy size={14} />{best} best</span>
           </div>
           <div className="endless-meta">
             <div className="lives" aria-label={run.lives + ' lives remaining'}>{[0, 1, 2].map((index) => <Heart key={index} size={17} className={index < run.lives ? 'life' : 'lost-life'} fill={index < run.lives ? 'currentColor' : 'none'} />)}</div>
@@ -410,7 +371,7 @@ export default function Endless({ onExit, friendChallenge, onFriendFinished }: {
           </>}
           </div><section className="endless-history" aria-label="Answer history"><div className="endless-history-head"><strong>Answers</strong><span>{save.history.filter((item) => item.correct).length} right · {save.history.filter((item) => !item.correct).length} wrong</span></div>{save.history.length ? <div className="endless-history-list">{save.history.map((entry, index) => <button type="button" key={entry.puzzle.id + ':' + index} className={entry.correct ? 'right-answer' : 'wrong-answer'} onClick={() => openReview(entry)}><span className="answer-result-mark" aria-hidden="true">{entry.correct ? <Check size={15}/> : <CloseIcon size={15}/>}</span><span><b>{entry.puzzle.category}</b><small>{entry.correct ? entry.answer : 'You: ' + (entry.submitted || 'No answer saved')}</small></span><ArrowRight size={14} aria-hidden="true" /></button>)}</div> : <p>Submitted answers will appear here.</p>}</section></div>
           {run.mode === 'classic' && (run.outcome === 'solved' || run.outcome === 'missed') && <div className="puzzle-dialog-backdrop"><article className="practice-answer puzzle-dialog" role="dialog" aria-modal="true" aria-labelledby="endless-pattern-title"><FeedbackMark kind={run.outcome === 'solved' ? 'correct' : 'wrong'} inline /><h2 id="endless-pattern-title">{run.outcome === 'solved' ? 'Nice job!' : 'Good effort—keep going!'}</h2>{puzzle!.shapePattern ? <div className="shape-sequence">{[...puzzle!.shapePattern.sequence,puzzle!.shapePattern.answer].map((shape,index)=><b key={index}>{shape}</b>)}</div> : <SequenceDisplay puzzle={puzzle!} revealed solved={run.outcome === 'solved'}/>}<p className="earned">{run.outcome === 'solved' ? '+' + run.pointsEarned + ' points · ' + run.score + ' total' : run.lives + ' lives remaining'}</p><WhyThisWorks puzzle={puzzle!} /><strong className="dialog-answer">{puzzle!.visualPattern ? 'Correct figure is highlighted above' : 'Answer: ' + (puzzle!.shapePattern?.answer ?? missingTerms(puzzle!).join(', '))}</strong><button className="primary" onClick={advance}>Next puzzle <ArrowRight size={16} /></button></article></div>}
-          {run.outcome === 'over' && <div className="puzzle-dialog-backdrop"><article className="practice-answer puzzle-dialog endless-game-over" role="dialog" aria-modal="true" aria-labelledby="endless-game-over-title"><Trophy className="game-over-trophy" size={30}/><label>RUN OVER · {run.endReason === 'time' ? 'TIME IS UP' : 'OUT OF LIVES'}</label><h2 id="endless-game-over-title">Nice run!</h2><p>{puzzle!.explanation}</p><p className="earned">Final score: {run.score} · {run.solved} solved</p>{run.friendChallenge && <p className="earned">Saving your score to the friend room…</p>}{!run.friendChallenge && <button className="primary" onClick={() => begin(run.mode, run.recent)}>Play again <ArrowRight size={16} /></button>}{run.friendChallenge ? <button className="endless-change-mode" onClick={onExit}>Back home</button> : <button className="endless-change-mode" onClick={() => { setSave((current) => ({ ...current, run: null })); setNote(''); }}>Choose another mode</button>}</article></div>}
+          {run.outcome === 'over' && <div className="puzzle-dialog-backdrop"><article className="practice-answer puzzle-dialog endless-game-over" role="dialog" aria-modal="true" aria-labelledby="endless-game-over-title"><Trophy className="game-over-trophy" size={30}/><label>RUN OVER · {run.endReason === 'time' ? 'TIME IS UP' : 'OUT OF LIVES'}</label><h2 id="endless-game-over-title">Nice run!</h2><p>{puzzle!.explanation}</p><p className="earned">Final score: {run.score} · {run.solved} solved</p><button className="primary" onClick={() => begin(run.mode, run.recent)}>Play again <ArrowRight size={16} /></button><button className="endless-change-mode" onClick={() => { setSave((current) => ({ ...current, run: null })); setNote(''); }}>Choose another mode</button></article></div>}
           {reviewPuzzle && <div className="puzzle-dialog-backdrop" onClick={closeReview}><article className="practice-answer puzzle-dialog endless-review-dialog" role="dialog" aria-modal="true" aria-labelledby="endless-review-title" onClick={(event) => event.stopPropagation()}><button className="endless-review-close" onClick={closeReview} aria-label="Close puzzle review"><CloseIcon size={18}/></button><FeedbackMark kind={reviewPuzzle.correct ? 'correct' : 'wrong'} inline/><h2 id="endless-review-title">{reviewPuzzle.correct ? 'Correct answer' : 'Incorrect answer'}</h2><p className="endless-review-category">{reviewPuzzle.puzzle.category} · {playerDifficultyForRating(reviewPuzzle.puzzle.difficulty)}</p>{reviewPuzzle.puzzle.shapePattern ? <div className="shape-sequence">{[...reviewPuzzle.puzzle.shapePattern.sequence,reviewPuzzle.puzzle.shapePattern.answer].map((shape,index)=><b key={index}>{shape}</b>)}</div> : <SequenceDisplay puzzle={reviewPuzzle.puzzle} revealed solved={reviewPuzzle.correct}/>}<WhyThisWorks puzzle={reviewPuzzle.puzzle} /><strong className="dialog-answer">Your answer: {reviewPuzzle.submitted || 'No answer saved'} · Correct answer: {reviewPuzzle.answer}</strong></article></div>}
           <p className="practice-note">Endless score and high scores are separate from Daily and Practice.</p>
           
