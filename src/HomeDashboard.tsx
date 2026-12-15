@@ -1,10 +1,13 @@
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import type { Run, Stats } from './types';
 import DailyUnavailable from './DailyUnavailable';
+import { FriendInvite } from './FriendChallenge';
+
 import './HomeDashboard.css';
 
 type Props = {
   challengeNumber: number;
+  onFriendRoomCreated: (lobbyId: string) => void;
   displayDate: string;
   run: Run;
   stats: Stats;
@@ -19,6 +22,7 @@ type Props = {
 
 export default function HomeDashboard({
   challengeNumber,
+  onFriendRoomCreated,
   displayDate,
   run,
   stats,
@@ -41,6 +45,8 @@ export default function HomeDashboard({
         <p>Five puzzles a day. Hints are there if you need them.</p>
       </div>
 
+
+
       {available ? (
         <article className="home-daily-card">
           <div className="home-daily-heading">
@@ -51,6 +57,7 @@ export default function HomeDashboard({
           <div className="home-progress-track"><i style={{ width: run.results.length * 20 + '%' }} /></div>
           <button className="primary" onClick={onStart}>{complete ? 'View results' : run.startedAt ? 'Continue challenge' : 'Play today’s challenge'}<ArrowRight size={17} /></button>
           <small className="home-save-note">Progress saves automatically · No time limit</small>
+          <FriendInvite onCreated={onFriendRoomCreated} />
         </article>
       ) : <DailyUnavailable onResults={complete ? onResults : undefined} />}
 

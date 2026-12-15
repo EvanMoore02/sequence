@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { DailyFriendScoreCompare } from './DailyFriendScoreCompare';
 
 export type DailyShareData = { challenge: string; date: string; points: number; solved: number; streak: number; time: string; results: boolean[] };
 
-export function DailyShareCard({ data }: { data: DailyShareData }) {
+export function DailyShareCard({ data, puzzleDate }: { data: DailyShareData; puzzleDate: string }) {
   const shareUrl = typeof window === 'undefined' ? '' : window.location.href;
   const shareText = `SEQUENCE Daily Challenge #${data.challenge}\n${data.points}/500 points · ${data.solved}/5 solved · ${data.streak} day streak`;
   const textFallback = `${shareText}\n${shareUrl}`;
@@ -38,6 +39,7 @@ export function DailyShareCard({ data }: { data: DailyShareData }) {
     <div className="daily-share-meta"><span>{data.solved}/5 solved</span><span>{data.streak} day streak</span><span>{data.time}</span></div>
     <button type="button" className="share" onClick={share}>Share score</button>
     {shareStatus && <p role="status">{shareStatus}</p>}
+    <DailyFriendScoreCompare date={puzzleDate} points={data.points} />
   </article>;
 }
 
