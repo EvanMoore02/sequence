@@ -46,31 +46,64 @@ function patternEquation(pattern:AnswerPattern):string{
  }
 }function make(id:string,category:string,sequence:number[],answer:number,rule:string,explanation:string,hints:[string,string,string],pattern:AnswerPattern):GeneratedPuzzle{
  const templateId=id.split(':')[0],rating=rateDifficulty(sequence,answer,pattern);
- const specificHint=templateId==='visual-matrix'?hints[2]:patternEquation(pattern);
- return {id,templateId,category,difficulty:rating.difficulty,difficultyScore:rating.score,pattern,sequence,answer,rule,explanation,hints:[hints[0],hints[1],specificHint]};
+ const stagedHints:Partial<Record<AnswerPattern['type'],[string,string]>>={
+  arithmetic:['Look at the differences between neighboring terms.','Subtract each term from the next and check whether the differences match.'],
+  geometric:['Compare each term with the one immediately before it.','Divide each term by its predecessor and check whether the quotients match.'],
+  power:['Look for a familiar sequence of powers rather than a constant difference.','Check whether the terms are consecutive whole numbers raised to the same power.'],
+  fibonacci:['Look back at the terms immediately before each new term.','Try adding the previous pair and compare the sum with the following term.'],
+  lucas:['Look for a rule that uses the terms immediately before each new term.','Try adding neighboring terms and check whether their sum gives the next term.'],
+  tribonacci:['Check whether each term depends on more than the one immediately before it.','Try adding the three terms just before a later value.'],
+  pell:['Look at how each term relates to the two terms before it.','Try doubling the previous term and adding the term before it.'],
+  alternating:['Compare the gaps between neighboring terms.','Write down the gaps and check whether they repeat in an alternating pattern.'],
+  interleaved:['Check whether every other term forms its own sequence.','Separate odd-position terms from even-position terms and compare their steps.'],
+  'increasing-difference':['Find the gaps between consecutive terms.','Write down the gaps and compare how they change each time.'],
+  'decreasing-difference':['Find the amounts subtracted between neighboring terms.','Check how those amounts change from one step to the next.'],
+  'doubling-difference':['Look at the gaps between terms.','List the consecutive gaps and compare each one with the previous gap.'],
+  'multiply-adjust':['Compare each term with the one before it.','Try multiplying each term by the same number, then check the remaining difference.'],
+  'weighted-recurrence':['Each term depends on the two terms before it.','Check how the previous two terms combine to make the next term.'],
+  'alternating-operation':['Check how each term changes into the next.','Compare every other transition to see whether those steps follow separate rules.'],
+  factorial:['Look at how each term changes to the next.','Divide each term by the one before it and compare the multipliers.'],
+  prime:['Look at the gaps between the terms; what might explain the skipped numbers?','Check whether numbers between the terms have divisors besides 1 and themselves.'],
+  triangular:['Look at how much each term increases from the previous one.','Compare the gaps and see how they change from one step to the next.'],
+  polygonal:['Find the gaps between neighboring terms.','Compare the gaps with one another; they increase by a steady amount.'],
+  'look-and-say':['Pay attention to runs of repeated digits, rather than numerical differences.','Split the previous term into runs and describe each run by its count and digit.'],
+  'reverse-add':['Compare each term with the one that follows it.','Reverse a term’s digits, then check whether adding that value gives the next term.'],
+  collatz:['Check whether the starting number in each step is odd or even.','Compare the changes for odd starting terms and even starting terms.'],
+  'prime-gaps':['Compare the differences between consecutive terms.','Write down the gaps and check how they change from one gap to the next.'],
+  'modular-cycle':['Notice whether values wrap back to the beginning.','Try adding the same amount, then reduce by the cycle length when needed.'],
+  'digit-sum':['Look at the digits inside each number.','Add the digits of a term and compare that sum with the next increase.'],
+  'digit-product':['Look at the digits within each term.','Multiply the digits of a term and compare that product with the next increase.'],
+  'reverse-digits':['Compare the digits in each term.','Try reversing the digits of a term to see whether it matches the next one.'],
+  'shape-cycle':['Look at the order of the shapes.','Check how many places the sequence moves through its repeating shape cycle.'],
+  'visual-matrix':['Look at how tiles change across a row or column.','Track one feature at a time: shape, count, fill, direction, or position.'],
+ };
+ const guide=stagedHints[pattern.type]??[hints[0],hints[1]];
+ const specificHint=templateId==='visual-matrix'?hints[2]:(hints[2]||patternEquation(pattern));
+ return {id,templateId,category,difficulty:rating.difficulty,difficultyScore:rating.score,pattern,sequence,answer,rule,explanation,hints:[guide[0],guide[1],specificHint]};
 }
 const arithmetic: PuzzleTemplate={id:'arithmetic',category:'Arithmetic',generate:rng=>{
  const start=int(rng,-30,60),step=int(rng,1,12)*(rng()<.25?-1:1),count=int(rng,4,5),seq=Array.from({length:count},(_,i)=>start+i*step),answer=start+count*step;
- const action=step>0?'Add '+step:'Subtract '+Math.abs(step);return make('arithmetic:'+start+':'+step+':'+count,'Arithmetic',seq,answer,action,action+' each term; the next term is '+answer+'.',[ 'Compare the gaps between neighbors.','Work out each gap by subtracting a term from the next, then compare the results.',action+' each time.'],{type:'arithmetic',step});
+ const action=step>0?'Add '+step:'Subtract '+Math.abs(step);return make('arithmetic:'+start+':'+step+':'+count,'Arithmetic',seq,answer,action,'The terms are '+seq.join(', ')+'. Each term changes by '+(step>0?'adding '+step:'subtracting '+Math.abs(step))+', so '+(step>0?seq.at(-1)+' + '+step:seq.at(-1)+' − '+Math.abs(step))+' = '+answer+'.',[ 'Compare the gaps between neighbors.','Work out each gap by subtracting a term from the next, then compare the results.',action+' each time.'],{type:'arithmetic',step});
 }};
 const missingMiddle: PuzzleTemplate={id:'missing-middle',category:'Sequence completion',generate:rng=>{
  const start=int(rng,-12,24),step=int(rng,2,9)*(rng()<.25?-1:1),terms=Array.from({length:5},(_,index)=>start+step*index),answerIndex=int(rng,1,3),answer=terms[answerIndex],shown=terms.filter((_,index)=>index!==answerIndex),position=answerIndex+1;
- const puzzle=make('missing-middle:'+start+':'+step+':'+answerIndex,'Sequence completion',shown,answer,'Find the missing middle term','The sequence changes by '+(step>0?'adding '+step:'subtracting '+Math.abs(step))+' each time. The missing value is in position '+position+': '+answer+'.',['Compare the gaps between the values you can see.','The same step connects each neighboring pair, including the blank.','This sequence '+(step>0?'adds ':'subtracts ')+Math.abs(step)+' each time; find the value that fits position '+position+'.'],{type:'arithmetic',step});
+ const before=terms[answerIndex-1],after=terms[answerIndex+1],operation=(value:number)=>value<0?'− '+Math.abs(value):'+ '+value;
+ const puzzle=make('missing-middle:'+start+':'+step+':'+answerIndex,'Sequence completion',shown,answer,'Find the missing middle term','The sequence changes by '+(step>0?'adding '+step:'subtracting '+Math.abs(step))+' each time. After '+before+' comes '+before+' '+operation(step)+' = '+answer+', then '+answer+' '+operation(step)+' = '+after+'.',['Look at the gaps between the terms shown.','The missing value should make the step the same on both sides.','The step is '+operation(step)+'. Apply it to '+before+' to find the missing term.'],{type:'arithmetic',step});
  return {...puzzle,taskFormat:'missing-middle',answerIndex};
 }};
 const oddTerm: PuzzleTemplate={id:'odd-term',category:'Pattern check',generate:rng=>{
  const start=int(rng,-8,18),step=int(rng,2,8)*(rng()<.2?-1:1),terms=Array.from({length:5},(_,index)=>start+step*index),oddTermIndex=int(rng,1,3),adjustment=int(rng,3,9)*(rng()<.5?-1:1);
  terms[oddTermIndex]+=adjustment;
- const answer=terms[oddTermIndex],puzzle=make('odd-term:'+start+':'+step+':'+oddTermIndex+':'+adjustment,'Pattern check',terms,answer,'Find the term that breaks the pattern','The intended pattern changes by '+(step>0?'adding '+step:'subtracting '+Math.abs(step))+' each time. Term '+(oddTermIndex+1)+' is '+answer+', which does not fit; it should be '+(start+step*oddTermIndex)+'.',['Compare the gaps from one term to the next.','Four terms fit a steady step; look for the value that makes the gaps change.','The rule is '+(step>0?'add ':'subtract ')+Math.abs(step)+' each time. Find the displayed term that breaks it.'],{type:'arithmetic',step});
+ const answer=terms[oddTermIndex],expected=Array.from({length:terms.length},(_,index)=>start+step*index),puzzle=make('odd-term:'+start+':'+step+':'+oddTermIndex+':'+adjustment,'Pattern check',terms,answer,'Find the term that breaks the pattern','The terms should change by '+(step>0?'adding '+step:'subtracting '+Math.abs(step))+': '+expected.join(', ')+'. The outlier is '+answer+'; position '+(oddTermIndex+1)+' should be '+expected[oddTermIndex]+' to fit the pattern.',['Compare the differences between neighboring terms.','Check which term prevents the sequence from changing by the same amount each time.','The pattern is '+(step>0?'+ '+step:'− '+Math.abs(step))+' each time; find the displayed term that breaks it.'],{type:'arithmetic',step});
  return {...puzzle,taskFormat:'find-odd-term',displaySequence:terms,oddTermIndex};
 }};
 const geometric: PuzzleTemplate={id:'geometric',category:'Multiplication',generate:rng=>{
  const factor=int(rng,2,3),count=int(rng,4,5),start=int(rng,1,5),seq=Array.from({length:count},(_,i)=>start*factor**i),answer=start*factor**count;
- return make('geometric:'+start+':'+factor+':'+count,'Multiplication',seq,answer,'Multiply by '+factor,'Each term is multiplied by '+factor+'; the next term is '+answer+'.',[ 'Compare each term to the one before it.','Divide each term by the one before it and compare the quotients.','Multiply by '+factor+' each time.'],{type:'geometric',factor});
+ return make('geometric:'+start+':'+factor+':'+count,'Multiplication',seq,answer,'Multiply by '+factor,'Each term is multiplied by '+factor+': '+seq.join(', ')+'. So the next term is '+seq.at(-1)+' × '+factor+' = '+answer+'.',[ 'Compare each term to the one before it.','Divide each term by the one before it and compare the quotients.','Multiply by '+factor+' each time.'],{type:'geometric',factor});
 }};
 const powers: PuzzleTemplate={id:'powers',category:'Powers',generate:rng=>{
  const exponent=int(rng,2,3) as 2|3,start=int(rng,1,exponent===2?7:4),count=4,seq=Array.from({length:count},(_,i)=>(start+i)**exponent),answer=(start+count)**exponent,label=exponent===2?'square':'cube';
- return make('powers:'+exponent+':'+start,'Powers',seq,answer,label+' numbers','These are consecutive '+label+' numbers. The next is '+(start+count)+'^'+exponent+' = '+answer+'.',[ 'The gaps between terms are growing.','Check which consecutive whole numbers, raised to the stated power, match the terms.','Continue with '+(start+count)+'^'+exponent+'.'],{type:'power',exponent,start});
+ return make('powers:'+exponent+':'+start,'Powers',seq,answer,label+' numbers','These are consecutive '+label+' numbers: '+seq.map((value,index)=>(start+index)+'^'+exponent+' = '+value).join(', ')+'. The next is '+(start+count)+'^'+exponent+' = '+answer+'.',[ 'The gaps between terms are growing.','Check which consecutive whole numbers, raised to the stated power, match the terms.','Continue with '+(start+count)+'^'+exponent+'.'],{type:'power',exponent,start});
 }};
 const fibonacci: PuzzleTemplate={id:'fibonacci',category:'Recursive',generate:rng=>{
  const a=int(rng,1,3),b=int(rng,a,5),seq=[a,b];while(seq.length<5)seq.push(seq.at(-1)!+seq.at(-2)!);const answer=seq[4]+seq[3];
@@ -86,11 +119,12 @@ const doubling: PuzzleTemplate={id:'doubling-gaps',category:'Differences',genera
 }};
 const recurrence: PuzzleTemplate={id:'multiply-adjust',category:'Mixed',generate:rng=>{
  const factor=int(rng,2,4),offset=int(rng,-9,9),start=int(rng,1,8),count=int(rng,4,5),seq=[start];while(seq.length<count)seq.push(seq.at(-1)!*factor+offset);const answer=seq.at(-1)!*factor+offset;
- return make('multiply-adjust:'+start+':'+factor+':'+offset+':'+count,'Mixed',seq,answer,'Multiply by '+factor+' then '+(offset<0?'subtract '+Math.abs(offset):'add '+offset),'Multiply each term by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+', giving '+answer+'.',[ 'Check whether multiplication is involved.','Compare each term with the multiplied previous term; what consistent adjustment remains?','Multiply by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+', giving '+answer+'.'],{type:'multiply-adjust',factor,offset});
+ return make('multiply-adjust:'+start+':'+factor+':'+offset+':'+count,'Mixed',seq,answer,'Multiply by '+factor+' then '+(offset<0?'subtract '+Math.abs(offset):'add '+offset),'Multiply each term by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+': '+seq.slice(0,-1).map((value,index)=>value+' → '+seq[index+1]).join(', ')+'. For the next term, '+seq.at(-1)+' × '+factor+(offset<0?' − '+Math.abs(offset):' + '+offset)+' = '+answer+'.',[ 'Check whether multiplication is involved.','Compare each term with the multiplied previous term; what consistent adjustment remains?','Multiply by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+', giving '+answer+'.'],{type:'multiply-adjust',factor,offset});
 }};
 const factorial: PuzzleTemplate={id:'factorial',category:'Recursive',generate:rng=>{
  const start=int(rng,1,3),fact=(n:number)=>{let x=1;for(let i=2;i<=n;i++)x*=i;return x},seq=Array.from({length:4},(_,i)=>fact(start+i)),answer=fact(start+4);
- return make('factorial:'+start,'Recursive',seq,answer,'Factorials','Multiply by consecutive integers; the next multiplier is '+(start+4)+', giving '+answer+'.',[ 'Look at the ratios between terms.','Divide each term by the previous one and list the multipliers.','Multiply '+seq[3]+' by '+(start+4)+'.'],{type:'factorial',start});
+ const multipliers=seq.slice(1).map((value,index)=>value/seq[index]),nextMultiplier=start+seq.length;
+ return make('factorial:'+start,'Recursive',seq,answer,'Factorials','The terms are multiplied by consecutive integers: ×'+multipliers.join(', ×')+'. Continue with ×'+nextMultiplier+': '+seq.at(-1)+' × '+nextMultiplier+' = '+answer+'.',[ 'Look at the ratios between terms.','Divide each term by the previous one and list the multipliers.','Multiply '+seq[3]+' by '+(start+4)+'.'],{type:'factorial',start});
 }};
 const primes: PuzzleTemplate={id:'primes',category:'Number theory',generate:rng=>{
  const starts=[2,3,5,7,11,13,17,19,23,29],start=starts[int(rng,0,starts.length-1)],count=int(rng,4,5),terms=[start];
@@ -198,7 +232,7 @@ function gridPosition(index:number,columns:number):string{
  return row+'-'+column;
 }
 function orientation(degrees:number):string{return degrees===0?'upright (0 degrees)':degrees+' degrees clockwise'}
-function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],answer:VisualTile,missingIndex:number,columns:number,letter:string,details:{shapeStep:number;fillByRow:boolean;rotationByColumn:boolean;shapeCycle:VisualShape['kind'][];transform?:number}):string{
+function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],answer:VisualTile,missingIndex:number,columns:number,letter:string,details:{shapeStep:number;fillByRow:boolean;rotationByColumn:boolean;useFill:boolean;useRotation:boolean;shapeCycle:VisualShape['kind'][];transform?:number}):string{
  const answerDescription=describeVisualTile(answer),answerShape=answer[0],answerPosition=gridPosition(missingIndex,columns),sentences=['Correct answer: Option '+letter+'.'];
  if(family==='analogy-transform'){
   const from=(cells[2] as VisualTile)[0],topFrom=(cells[0] as VisualTile)[0],topTo=(cells[1] as VisualTile)[0],transform=details.transform??0;
@@ -210,8 +244,9 @@ function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],a
  }
  if(family==='odd-tile-out'){
   const odd=missingIndex,position=gridPosition(odd,columns);
-  sentences.push('Every tile follows the same rule except the '+position+' tile. The other tiles contain a '+shapeNames[(cells.find((tile,index)=>index!==odd&&tile)?.[0].kind??answerShape.kind)]+'; this one has '+answerDescription+'.');
-  sentences.push('All eight other positions match one another. Choose the tile that breaks the pattern: Option '+letter+' matches the odd tile.');return sentences.join(' ');
+  const commonKind=(cells.find((tile,index)=>index!==odd&&tile)?.[0].kind??answerShape.kind);
+  sentences.push('Eight tiles contain a '+shapeNames[commonKind]+'. The '+position+' tile contains '+answerDescription+', so it is the one that breaks the pattern.');
+  sentences.push('Choose that outlier: Option '+letter+' shows it.');return sentences.join(' ');
  }
  if(family==='diagonal-symmetry'){
   const mirrorIndex=(missingIndex%columns)*columns+Math.floor(missingIndex/columns),mirror=cells[mirrorIndex] as VisualTile;
@@ -224,8 +259,8 @@ function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],a
  }
  if(family==='shape-overlap'){
   const left=cells[6] as VisualTile,right=cells[7] as VisualTile,shared=left.filter(shape=>right.some(other=>other.kind===shape.kind)).map(shape=>shapeNames[shape.kind]);
-  sentences.push('The third tile in each row keeps only the shapes shared by the first two tiles. In the bottom row, the shared shape is '+(shared.join(' and ')||'none')+'.');
-  sentences.push('The other two tiles in each row have exactly one shape in common. That gives '+answerDescription+'. Option '+letter+' shows the overlap.');return sentences.join(' ');
+  sentences.push('In each row, the third tile keeps only the shapes shared by the first two. In the bottom row, the shared '+(shared.length===1?'shape is ':'shapes are ')+(shared.join(' and ')||'none')+'.');
+  sentences.push('That makes the missing tile '+answerDescription+'. Option '+letter+' shows the overlap.');return sentences.join(' ');
  }
  if(family==='shape-xor'||family==='shape-union'){
   const left=cells[6] as VisualTile,right=cells[7] as VisualTile,shared=left.filter(shape=>right.some(other=>other.kind===shape.kind)).map(shape=>shapeNames[shape.kind]);
@@ -252,19 +287,19 @@ function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],a
   const column=missingIndex%columns,mirrorIndex=2*columns+(columns-1-column),mirror=cells[mirrorIndex] as VisualTile,above=(cells[missingIndex-columns] as VisualTile)[0],cycle=details.shapeCycle.map(kind=>shapeNames[kind]),aboveIndex=cycle.indexOf(shapeNames[above.kind]),nextShape=cycle[(aboveIndex+details.shapeStep)%cycle.length];
   if(column===1){sentences.push('In each row, the outside shapes mirror each other and the center is one cycle step later. The bottom corners show two '+shapeNames[answerShape.kind]+'s, so the center needs the next shape in this cycle: '+cycle.join(' → ')+'.');}
   else{sentences.push('Shapes advance '+details.shapeStep+' place'+(details.shapeStep===1?'':'s')+' down each outside column in this cycle: '+cycle.join(' → ')+'. Above the blank is a '+shapeNames[above.kind]+', so the next shape is '+nextShape+'. The opposite bottom corner also shows a '+shapeNames[mirror[0].kind]+', confirming the mirror.');}
-  if(details.fillByRow)sentences.push('Fill alternates by row, so this row uses '+answerShape.fill+'.');else sentences.push('Fill alternates across columns, so this position uses '+answerShape.fill+'.');
-  if(details.rotationByColumn){const startRotation=((cells[0] as VisualTile)[0]).rotation;sentences.push('Across each row, rotation starts '+orientation(startRotation)+' and turns 90 degrees clockwise per step, ending '+orientation(answerShape.rotation)+' here.');}
-  else{const startRotation=((cells[column] as VisualTile)[0]).rotation;sentences.push('Down this column, the shape turns 90 degrees clockwise from '+orientation(startRotation)+' to '+orientation(answerShape.rotation)+'.');}
+  if(details.useFill){if(details.fillByRow)sentences.push('Fill alternates by row, so this row uses '+answerShape.fill+'.');else sentences.push('Fill alternates across columns, so this position uses '+answerShape.fill+'.');}
+  if(details.useRotation){if(details.rotationByColumn){const startRotation=((cells[0] as VisualTile)[0]).rotation;sentences.push('Across each row, rotation starts '+orientation(startRotation)+' and turns 90 degrees clockwise per step, ending '+orientation(answerShape.rotation)+' here.');}
+  else{const startRotation=((cells[column] as VisualTile)[0]).rotation;sentences.push('Down this column, the shape turns 90 degrees clockwise from '+orientation(startRotation)+' to '+orientation(answerShape.rotation)+'.');}}
   sentences.push('Option '+letter+' completes the pattern with '+answerDescription+'.');return sentences.join(' ');
  }
  const previousIndex=missingIndex%columns===0?missingIndex-columns:missingIndex-1,previous=(cells[previousIndex] as VisualTile)[0],orderedCycle=details.shapeCycle.map(kind=>shapeNames[kind]),fromIndex=orderedCycle.indexOf(shapeNames[previous.kind]),progression=[shapeNames[previous.kind]];
  for(let i=0;i<details.shapeStep;i++)progression.push(orderedCycle[(fromIndex+i+1)%orderedCycle.length]);
  if(progression.at(-1)!==shapeNames[answerShape.kind])progression[progression.length-1]=shapeNames[answerShape.kind];
  sentences.push('The shape advances through this repeating cycle: '+orderedCycle.join(' → ')+'. From the '+gridPosition(previousIndex,columns)+' tile to the '+answerPosition+' tile, move '+details.shapeStep+' place'+(details.shapeStep===1?'':'s')+': '+progression.join(' → ')+'.');
- if(details.fillByRow)sentences.push('Fill alternates by row; the answer row uses '+answerShape.fill+'.');else sentences.push('Fill alternates across columns; the answer position uses '+answerShape.fill+'.');
- if(details.rotationByColumn){const startRotation=missingIndex%columns===0?((cells[0] as VisualTile)[0]).rotation:((cells[missingIndex-1] as VisualTile)[0]).rotation;sentences.push('Rotation starts '+orientation(startRotation)+' and each step right turns 90 degrees clockwise, ending '+orientation(answerShape.rotation)+' in the answer.');}
- else{const startRotation=((cells[missingIndex-columns] as VisualTile)[0]).rotation;sentences.push('Each step down turns the shape 90 degrees clockwise, from '+orientation(startRotation)+' to '+orientation(answerShape.rotation)+' in the answer.');}
- sentences.push('The missing tile is therefore '+answerDescription+'. Option '+letter+' matches all three features.');return sentences.join(' ');
+  if(details.useFill){if(details.fillByRow)sentences.push('Fill alternates by row; the answer row uses '+answerShape.fill+'.');else sentences.push('Fill alternates across columns; the answer position uses '+answerShape.fill+'.');}
+  if(details.useRotation&&details.rotationByColumn){const startRotation=missingIndex%columns===0?((cells[0] as VisualTile)[0]).rotation:((cells[missingIndex-1] as VisualTile)[0]).rotation;sentences.push('Rotation starts '+orientation(startRotation)+' and each step right turns 90 degrees clockwise, ending '+orientation(answerShape.rotation)+' in the answer.');}
+  else if(details.useRotation){const startRotation=((cells[missingIndex-columns] as VisualTile)[0]).rotation;sentences.push('Each step down turns the shape 90 degrees clockwise, from '+orientation(startRotation)+' to '+orientation(answerShape.rotation)+' in the answer.');}
+ sentences.push('The missing tile is therefore '+answerDescription+'. Option '+letter+' matches the pattern.');return sentences.join(' ');
 }
 function distinctOptions(answer:VisualTile,candidates:VisualTile[],rng:()=>number,total=8){
  const distinct:VisualTile[]=[];for(const option of [answer,...candidates])if(!distinct.some(item=>tileKey(item)===tileKey(option)))distinct.push(option);
@@ -277,7 +312,7 @@ function distinctOptions(answer:VisualTile,candidates:VisualTile[],rng:()=>numbe
 }
 function makeVisualMatrix(rng:()=>number){
  const families:MatrixFamily[]=['attribute-cycle','row-distribution','reflection','count-progression','shape-xor','shape-union','orbit-movement','analogy-transform','nested-shapes','shape-overlap','diagonal-symmetry','odd-tile-out'];
- const family=families[int(rng,0,families.length-1)],matrixKinds3=matrixKinds.slice(0,3),fillStart=int(rng,0,1),fillByRow=rng()<.5,rotationByColumn=rng()<.5;
+ const family=families[int(rng,0,families.length-1)],matrixKinds3=matrixKinds.slice(0,3),fillStart=int(rng,0,1),fillByRow=rng()<.5,rotationByColumn=rng()<.5,useRotation=family==='attribute-cycle'&&rng()<.5,useFill=family==='row-distribution'||family==='reflection'||(family==='attribute-cycle'&&!useRotation);
  let rows:2|3=3,columns:2|3=3,missingIndex=6+int(rng,0,2),cells:(VisualTile|null)[]=[],answer:VisualTile=[],ruleText='',rules:string[]=[],taskFormat:NonNullable<NonNullable<Puzzle['visualPattern']>['taskFormat']>='complete-matrix',candidates:VisualTile[]=[],shapeStep=1,visualTransform:number|undefined;
  const fillRule=fillByRow?'Fill alternates between rows.':'Fill alternates across columns.';
  const rotationRule=rotationByColumn?'Each step to the right turns a shape 90° clockwise.':'Each step down turns a shape 90° clockwise.';
@@ -323,8 +358,8 @@ function makeVisualMatrix(rng:()=>number){
    const count=family==='count-progression'?((row+column+offset)%3+1) as 1|2|3:1;
    const orbit:[0|1|2|3,0|1|2|3,0|1|2|3,0|1|2|3]=[0,1,3,2];
    const slot=family==='orbit-movement'?orbit[(row+column+offset)%4]:undefined;
-   const fill=family==='count-progression'||family==='orbit-movement'?'solid':(fillStart+(fillByRow?row:column))%2===0?'solid':'outline';
-   const rotation=family==='orbit-movement'||family==='count-progression'?0:((rotationStart+(rotationByColumn?column:row)*90)%360) as VisualShape['rotation'];
+   const fill=!useFill?'solid':(fillStart+(fillByRow?row:column))%2===0?'solid':'outline';
+   const rotation=useRotation?((rotationStart+(rotationByColumn?column:row)*90)%360) as VisualShape['rotation']:0;
    return piece(kind,{count,slot,fill,rotation});
   };
   cells=Array.from({length:9},(_,index)=>index===missingIndex?null:[cell(Math.floor(index/3),index%3)]);answer=[cell(Math.floor(missingIndex/3),missingIndex%3)];
@@ -333,15 +368,13 @@ function makeVisualMatrix(rng:()=>number){
   else if(family==='count-progression'){rules.push('count-progression');ruleText='The number of shapes increases by one moving right, then wraps from three back to one. The starting count shifts on each new row.'}
   else if(family==='orbit-movement'){rules.push('position-orbit');ruleText='The same shape moves through the four corners of each tile in a repeating clockwise cycle as you move through the grid.'}
   else {rules.push('shape-progression');const places=shapeStep===1?'one':shapeStep===2?'two':'three',cycle=matrixKinds.map(kind=>shapeNames[kind]).join(' → ');ruleText='Each move right or down advances '+places+' place(s) in the shape cycle ('+cycle+'), wrapping back to the start.'}
-  if(family!=='count-progression'&&family!=='orbit-movement'){
-   ruleText+=' '+fillRule+' '+rotationRule;
-   rules.push('fill-'+(fillByRow?'row':'column'),'rotation-'+(rotationByColumn?'column':'row'));
-  }
+  if(useFill){ruleText+=' '+fillRule;rules.push('fill-'+(fillByRow?'row':'column'));}
+  if(useRotation){ruleText+=' '+rotationRule;rules.push('rotation-'+(rotationByColumn?'column':'row'));}
   const correct=answer[0];candidates=[[{...correct,kind:matrixKinds[(matrixKinds.indexOf(correct.kind)+1)%4]}],[{...correct,kind:matrixKinds[(matrixKinds.indexOf(correct.kind)+3)%4]}],[{...correct,fill:correct.fill==='solid'?'outline':'solid'}],[{...correct,rotation:((correct.rotation+90)%360) as VisualShape['rotation']}],[{...correct,rotation:((correct.rotation+270)%360) as VisualShape['rotation']}],[{...correct,count:((correct.count??1)%3+1) as 1|2|3}],[{...correct,slot:((correct.slot??0)+1)%4 as 0|1|2|3}]];
  }
  const options=distinctOptions(answer,candidates,rng,8),choices=options.choices,answerIndex=options.answerIndex;
  const letter=String.fromCharCode(65+answerIndex),answerDescription=describeVisualTile(answer);
- const explanation=visualAnswerExplanation(family,cells,answer,missingIndex,columns,letter,{shapeStep,fillByRow,rotationByColumn,shapeCycle:matrixKinds,transform:visualTransform});
+ const explanation=visualAnswerExplanation(family,cells,answer,missingIndex,columns,letter,{shapeStep,fillByRow,rotationByColumn,useFill,useRotation,shapeCycle:matrixKinds,transform:visualTransform});
  const kindAnswer=answerIndex;
  const puzzleRule=family==='analogy-transform'?'Complete the visual analogy':family==='odd-tile-out'?'Find the tile that breaks the shape pattern':'Complete the shape pattern';
  if((taskFormat==='find-odd-tile'?cells.some(value=>value===null):cells.filter(value=>value===null).length!==1)||(taskFormat!=='find-odd-tile'&&cells[missingIndex]!==null)||choices.length!==8||new Set(choices.map(tileKey)).size!==8||tileKey(choices[kindAnswer])!==tileKey(answer)||!explanation.startsWith('Correct answer: Option '+letter+'.')||!explanation.includes('Option '+letter)||!explanation.includes(answerDescription))throw new Error('Generated visual puzzle failed rule, answer, or choice validation.');
@@ -361,7 +394,21 @@ const decreasingDifferences: PuzzleTemplate={id:'decreasing-differences',categor
 const shapePattern: PuzzleTemplate={id:'visual-matrix',category:'Visual reasoning',generate:rng=>{
  const visual=makeVisualMatrix(rng),{answerIndex,explanation,ruleText}=visual;
  const rating=rateVisualDifficulty(visual.family);
- const p=make('visual-matrix:'+visual.family+':'+visual.missingIndex+':'+visual.cells.map(value=>value?tileKey(value):'?').join(','),'Visual reasoning',[0,1,2,3],answerIndex,visual.puzzleRule,explanation,['Compare tiles in the same row or column. What changes from one tile to the next?','Track one feature at a time: shape, number, fill, direction, or position. Check whether that change repeats.',ruleText],{type:'visual-matrix',shapeStep:1,fillByRow:false,rotationByColumn:false});
+ const visualHints:Record<MatrixFamily,[string,string,string]>={
+  'shape-overlap':['Compare the first two tiles with the third tile in each row.','Look for the shape that appears in both of the first two tiles.','The third tile keeps only the shared shape(s): '+ruleText],
+  'shape-xor':['Compare the shapes in the first two tiles of each row with the third tile.','Check which shapes are shared and which appear in only one of the first two tiles.','Shared shapes cancel; keep the shapes that appear only once: '+ruleText],
+  'shape-union':['Compare the first two tiles in each row with the third tile.','Check whether the third tile combines all shapes from the first two, without duplicates.','Combine the shapes from both tiles and keep each shape once: '+ruleText],
+  'attribute-cycle':['Look at the shape, fill, and turn in each row and column.','Track one feature at a time and check how it changes across the grid.','Follow the repeating shape, fill, and rotation pattern: '+ruleText],
+  'analogy-transform':['Compare the top-left tile with the top-right tile.','Identify what changes and what stays the same in that pair.','Apply the same change to the bottom-left tile: '+ruleText],
+  reflection:['Compare the shapes down the outer columns.','Follow the shape cycle down a column, then check fill and rotation.','The outer shapes mirror across each row as the pattern shifts down: '+ruleText],
+  'odd-tile-out':['Look for the feature shared by most of the tiles.','Compare the shapes and ignore features that stay the same.','Eight tiles fit the same pattern; find the one that breaks it: '+ruleText],
+  'orbit-movement':['Track the arrow’s corner position rather than its shape or fill.','Read a row from left to right and check the order of corner positions.','The arrow moves one corner clockwise each step: '+ruleText],
+  'row-distribution':['Check whether the shapes are distributed across each row and column.','Find the missing shape first, then check fill and rotation.','Each row and column contains one of each shape: '+ruleText],
+  'nested-shapes':['Look at the outer and inner shapes separately.','Compare each layer across a row and check whether both follow a cycle.','Both layers advance through the repeating shape order: '+ruleText],
+  'count-progression':['Look for what changes while the shape and fill stay the same.','Compare counts across a row or down a column, including what happens after three.','The count increases by one and wraps from three to one: '+ruleText],
+  'diagonal-symmetry':['Look for pairs of cells reflected across a diagonal.','Compare the shape and fill of reflected cells.','The grid mirrors across the top-left to bottom-right diagonal: '+ruleText],
+ };
+ const p=make('visual-matrix:'+visual.family+':'+visual.missingIndex+':'+visual.cells.map(value=>value?tileKey(value):'?').join(','),'Visual reasoning',[0,1,2,3],answerIndex,visual.puzzleRule,explanation,visualHints[visual.family],{type:'visual-matrix',shapeStep:1,fillByRow:false,rotationByColumn:false});
  return {...p,difficulty:rating.difficulty,difficultyScore:rating.score,visualPattern:{cells:visual.cells,choices:visual.choices,answerIndex,missingIndex:visual.missingIndex,rows:visual.rows,columns:visual.columns,family:visual.family,ruleTypes:visual.ruleTypes,taskFormat:visual.taskFormat}};
 }};
 export const templates:PuzzleTemplate[]=[arithmetic,missingMiddle,oddTerm,geometric,powers,fibonacci,differences,doubling,recurrence,factorial,primes,triangular,polygonal,lookAndSay,weightedRecurrence,reverseAdd,digitSum,digitProduct,collatz,primeGaps,modularCycle,tribonacci,lucas,pell,alternatingSteps,alternatingOperations,interleaved,decreasingDifferences,shapePattern];

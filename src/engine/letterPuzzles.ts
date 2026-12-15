@@ -34,25 +34,44 @@ export function makeDailyLetterPuzzles(): Puzzle[] {
       const positions = Array.from({ length: 6 }, (_, index) => positionsAt(start, index, pattern));
       const sequence = positions.slice(0, 5).map(alphabetLetter);
       const answer = alphabetLetter(positions[5]);
-      const explanation = pattern.explanation.replace('{answer}', answer);
+      const jumpAt = (stepIndex: number) => pattern.family === 'growing'
+        ? pattern.firstStep + (stepIndex - 1) * pattern.growth!
+        : pattern.family === 'alternate' || pattern.family === 'alternate-direction'
+          ? stepIndex % 2 === 1 ? pattern.firstStep : pattern.secondStep!
+          : pattern.firstStep;
+      const shownJumps = sequence.slice(1).map((_, index) => jumpAt(index + 1));
+      const nextJump = jumpAt(5);
+      const transitionList = sequence.slice(0, -1).map((letter, index) =>
+        `${letter}→${sequence[index + 1]} (${shownJumps[index] > 0 ? '+' : ''}${shownJumps[index]})`);
+      const nextPosition = positions[4] + nextJump;
+      const crossesBoundary = nextPosition < 0 || nextPosition >= 26;
+      const shownWrap = positions.slice(1, 5).some((position, index) => Math.abs(position - positions[index]) > 13);
+      const nextStep = nextJump > 0 ? `move forward ${nextJump}` : `move back ${Math.abs(nextJump)}`;
+      const explanation = pattern.family === 'growing'
+        ? `The jumps grow by ${pattern.growth} each time: ${shownJumps.join(', ')}. ${shownWrap ? 'The displayed sequence wraps around the alphabet. ' : ''}From ${sequence[4]}, the next jump is ${nextJump} places${crossesBoundary ? ', wrapping around the alphabet' : ''}, which gives ${answer}.`
+        : pattern.family === 'alternate' || pattern.family === 'alternate-direction'
+          ? `The jumps alternate between ${pattern.firstStep > 0 ? 'forward ' + pattern.firstStep : 'backward ' + Math.abs(pattern.firstStep)} and ${pattern.secondStep! > 0 ? 'forward ' + pattern.secondStep : 'backward ' + Math.abs(pattern.secondStep!)}: ${transitionList.join(', ')}${shownWrap ? ', wrapping around the alphabet' : ''}. The next jump is ${nextJump > 0 ? 'forward ' + nextJump : 'backward ' + Math.abs(nextJump)} from ${sequence[4]}${crossesBoundary ? ', wrapping around the alphabet' : ''}, giving ${answer}.`
+          : `Each step moves ${pattern.firstStep > 0 ? 'forward ' + pattern.firstStep : 'backward ' + Math.abs(pattern.firstStep)} letters: ${sequence.join(' → ')}. ${shownWrap || crossesBoundary ? 'The sequence wraps around the alphabet. ' : ''}From ${sequence[4]}, ${nextStep} letters to get ${answer}.`;
       const jumpHint = pattern.family === 'skip'
-        ? `Each step moves forward ${pattern.firstStep} places.`
+        ? `Count forward ${pattern.firstStep} places between letters.`
         : pattern.family === 'backward'
-          ? `Each step moves backward ${Math.abs(pattern.firstStep)} places.`
+          ? `Count backward ${Math.abs(pattern.firstStep)} places, wrapping around before A when needed.`
           : pattern.family === 'growing'
-            ? `The forward jumps increase by ${pattern.growth} each time.`
+            ? `Count the forward jumps; they grow from ${shownJumps[0]} to ${shownJumps.at(-1)}.`
             : pattern.family === 'alternate-direction'
-              ? `The jumps alternate: forward ${pattern.firstStep}, then backward ${Math.abs(pattern.secondStep!)}.`
+              ? `The moves alternate: forward ${pattern.firstStep}, then backward ${Math.abs(pattern.secondStep!)}.`
               : `The jumps alternate between ${pattern.firstStep} and ${pattern.secondStep} places.`;
+      const firstHint = pattern.family === 'backward'
+        ? 'Compare neighboring letters by counting backward.'
+        : pattern.family === 'growing'
+          ? 'Compare neighboring letters and count how far each jump moves.'
+          : 'Compare the alphabet steps between neighboring letters.';
+      const finalHint = `The next jump is ${nextJump > 0 ? 'forward ' + nextJump : 'back ' + Math.abs(nextJump)} from ${sequence[4]}${crossesBoundary ? ', wrapping around the alphabet' : ''}, which gives ${answer}.`;
       puzzles.push({
         id: `letter-sequence:${pattern.family}:${pattern.firstStep}:${pattern.secondStep ?? pattern.growth ?? 0}:${start}`,
         category: 'Letter sequences', difficulty: pattern.difficulty, sequence: [], answer: 0,
         rule: pattern.rule, explanation,
-        hints: [
-          'Read the letters as positions in the 26-letter alphabet.',
-          jumpHint,
-          'Continue the same rule and wrap at A or Z when needed.',
-        ],
+        hints: [firstHint, jumpHint, finalHint],
         letterPattern: {
           sequence, answer, family: pattern.family, firstStep: pattern.firstStep,
           ...(pattern.secondStep !== undefined ? { secondStep: pattern.secondStep } : {}),

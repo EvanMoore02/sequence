@@ -13,11 +13,11 @@
       ],
       "answer": 10,
       "rule": "Add 2",
-      "explanation": "Each number increases by 2, so the next number is 10.",
+      "explanation": "The sequence increases by 2 each time: 2, 4, 6, 8. Add 2 to 8 to get 10.",
       "hints": [
-        "Compare the gaps.",
-        "Subtract each number from the next and compare the results.",
-        "For consecutive terms, next = current + 2."
+        "Look at how the sequence changes from one term to the next.",
+        "Find the difference between each pair of neighboring terms and check whether it stays the same.",
+        "The sequence adds 2 each time, so add 2 to 8."
       ],
       "pattern": {
         "type": "arithmetic",
@@ -36,11 +36,11 @@
       ],
       "answer": 15,
       "rule": "Add 3",
-      "explanation": "Each number increases by 3, so the next number is 15.",
+      "explanation": "The sequence increases by 3 each time: 3, 6, 9, 12. Add 3 to 12 to get 15.",
       "hints": [
-        "Notice how much the numbers change.",
-        "Work out the differences between neighboring terms, then check if they repeat.",
-        "For consecutive terms, next = current + 3."
+        "Pay attention to the size of each step.",
+        "Subtract each term from the one after it and compare the differences.",
+        "The sequence adds 3 each time, so add 3 to 12."
       ],
       "pattern": {
         "type": "arithmetic",
@@ -59,11 +59,11 @@
       ],
       "answer": 10,
       "rule": "Subtract 5",
-      "explanation": "Each number decreases by 5, so the next number is 10.",
+      "explanation": "The sequence decreases by 5 each time: 30, 25, 20, 15. Subtract 5 from 15 to get 10.",
       "hints": [
-        "The sequence goes down.",
-        "Subtract each term from the one before it and compare the size of the drops.",
-        "For consecutive terms, next = current - 5."
+        "Notice that the terms are getting smaller.",
+        "Compare the drops between neighboring terms.",
+        "The sequence subtracts 5 each time, so subtract 5 from 15."
       ],
       "pattern": {
         "type": "arithmetic",
@@ -82,11 +82,11 @@
       ],
       "answer": 32,
       "rule": "Double",
-      "explanation": "Each number is twice the one before it, so the next number is 32.",
+      "explanation": "Each term is double the one before it: 2, 4, 8, 16. Double 16 to get 32.",
       "hints": [
-        "Compare neighbors.",
-        "Divide each term by its predecessor and compare those quotients.",
-        "For consecutive terms, next = current × 2."
+        "Compare each term with the one immediately before it.",
+        "Check whether each term is a constant multiple of its predecessor.",
+        "Each term is multiplied by 2, so double 16."
       ],
       "pattern": {
         "type": "geometric",
@@ -105,11 +105,11 @@
       ],
       "answer": 25,
       "rule": "Square numbers",
-      "explanation": "These are 1², 2², 3², and 4²; the next is 5² = 25.",
+      "explanation": "The terms are consecutive squares: 1², 2², 3², and 4². The next is 5², which equals 25.",
       "hints": [
-        "These grow faster each step.",
-        "Check whether the terms match familiar whole numbers multiplied by themselves.",
-        "Term n = n²."
+        "Look for a familiar number pattern in the terms.",
+        "Check whether each term is a whole number multiplied by itself.",
+        "The terms are consecutive squares, so the next is 5² = 25."
       ],
       "pattern": {
         "type": "power",
@@ -130,11 +130,11 @@
       ],
       "answer": 8,
       "rule": "Add the previous two",
-      "explanation": "Each term is the sum of the two before it: 3 + 5 = 8.",
+      "explanation": "Each term after the first two is the sum of the two terms before it. The next term is 3 + 5 = 8.",
       "hints": [
-        "Look back two positions.",
-        "For each term after the first two, test whether adding the previous pair gives it.",
-        "Term n = term (n - 1) + term (n - 2)."
+        "Look back at the terms immediately before each new term.",
+        "Try adding each pair of neighboring terms and compare the sum with the following term.",
+        "Add the last two terms: 3 + 5 = 8."
       ],
       "pattern": {
         "type": "fibonacci"
@@ -153,11 +153,11 @@
       ],
       "answer": 30,
       "rule": "Two alternating sequences",
-      "explanation": "Odd positions increase by 2; even positions increase by 10, so the next number is 30.",
+      "explanation": "The odd-position terms are 2, 4, and 6, increasing by 2. The even-position terms are 10 and 20, increasing by 10, so the next term is 20 + 10 = 30.",
       "hints": [
-        "Split positions into two groups.",
-        "Label the positions odd and even, then compare values within each group.",
-        "Odd terms: next = current + 2; even terms: next = current + 10."
+        "Compare terms in alternating positions.",
+        "Separate the odd-position terms from the even-position terms and find how each group changes.",
+        "The next term is in an even position, where the terms increase by 10; add 10 to 20."
       ],
       "pattern": {
         "type": "alternating",
@@ -179,11 +179,11 @@
       ],
       "answer": 36,
       "rule": "Consecutive odd differences",
-      "explanation": "The gaps are 3, 5, 7, and 9; next add 11 to get 36.",
+      "explanation": "The differences are 3, 5, 7, and 9. They increase by 2 each time, so the next difference is 11 and the next term is 25 + 11 = 36.",
       "hints": [
-        "Look at the differences.",
-        "Write down the gaps, then compare how much each gap changes.",
-        "Gap n = previous gap + 2."
+        "Look at how much the sequence changes between terms.",
+        "Write down the differences and compare consecutive differences.",
+        "The differences increase by 2 each time, so add 11 to 25."
       ],
       "pattern": {
         "type": "increasing-difference",
@@ -204,11 +204,11 @@
       ],
       "answer": 33,
       "rule": "Differences double",
-      "explanation": "The gaps are 1, 2, 4, and 8. Next add 16 to get 33.",
+      "explanation": "The differences are 1, 2, 4, and 8, with each difference twice the previous one. The next difference is 16, so the next term is 17 + 16 = 33.",
       "hints": [
-        "Compare the differences.",
-        "Write down consecutive gaps and compare each gap with the one before it.",
-        "Gap n = 2 × previous gap."
+        "Compare the changes between terms.",
+        "List the consecutive differences and check how each relates to the one before it.",
+        "The differences double each time, so the next one is 16; add it to 17."
       ],
       "pattern": {
         "type": "doubling-difference",
@@ -227,11 +227,11 @@
       ],
       "answer": 243,
       "rule": "Multiply by 3",
-      "explanation": "Each number is multiplied by 3, so the next is 243.",
+      "explanation": "Each term is 3 times the previous term: 3, 9, 27, 81. So the next term is 81 × 3 = 243.",
       "hints": [
-        "Check the ratios.",
-        "Divide each term by the previous one and compare the quotients.",
-        "For consecutive terms, next = current × 3."
+        "Compare each term with the one immediately before it.",
+        "Divide each term by its predecessor and check whether the quotients match.",
+        "Each term is multiplied by 3, so multiply 81 by 3."
       ],
       "pattern": {
         "type": "geometric",
@@ -250,11 +250,11 @@
       ],
       "answer": 125,
       "rule": "Cube numbers",
-      "explanation": "These are 1³, 2³, 3³, and 4³; next is 5³ = 125.",
+      "explanation": "The terms are consecutive cubes: 1³, 2³, 3³, and 4³. The next is 5³ = 125.",
       "hints": [
-        "Growth is faster than squares.",
-        "Check whether the terms match consecutive whole numbers multiplied by themselves three times.",
-        "Term n = n³."
+        "Look for a familiar sequence of powers rather than a constant difference.",
+        "Compare the terms with 1, 2, 3, and 4 raised to the same power.",
+        "These are consecutive cubes, so the next term is 5³ = 125."
       ],
       "pattern": {
         "type": "power",
@@ -274,11 +274,11 @@
       ],
       "answer": 40,
       "rule": "Subtract doubling amounts",
-      "explanation": "Subtract 4, 8, and 16; next subtract 32 to get 40.",
+      "explanation": "The changes are −4, −8, and −16: each is twice the previous change. The next change is −32, so the next term is 72 − 32 = 40.",
       "hints": [
-        "Look at gaps.",
-        "Write down the signed changes between terms, then compare their sizes.",
-        "Gap n = 2 × previous gap."
+        "Look at the changes between terms, including whether they are positive or negative.",
+        "Write down the signed changes and compare their sizes.",
+        "The changes stay negative and double in magnitude, so subtract 32 from 72."
       ],
       "pattern": {
         "type": "doubling-difference",
@@ -297,11 +297,11 @@
       ],
       "answer": 122,
       "rule": "Multiply by 3, then subtract 1",
-      "explanation": "Each term is previous × 3 − 1: 41 × 3 − 1 = 122.",
+      "explanation": "Multiply each term by 3, then subtract 1: 2 → 5, 5 → 14, 14 → 41. So the next term is 41 × 3 − 1 = 122.",
       "hints": [
-        "Try multiplication and an adjustment.",
-        "Compare each term with three times its predecessor; note the leftover.",
-        "For consecutive terms, next = current × 3 - 1."
+        "Compare each term with the one before it.",
+        "Try multiplying each term by 3, then check the difference from the next term.",
+        "The rule is to multiply by 3 and subtract 1; apply it to 41."
       ],
       "pattern": {
         "type": "multiply-adjust",
@@ -322,11 +322,11 @@
       ],
       "answer": 30,
       "rule": "Interleaved counting",
-      "explanation": "Odd positions count 1, 2, 3; even positions count by tens. The next even-position value is 30.",
+      "explanation": "The odd-position terms count up by 1: 1, 2, 3. The even-position terms count by tens: 10, 20, so the next even-position term is 30.",
       "hints": [
-        "Two patterns are interleaved.",
-        "Follow just the even-position terms and compare their changes.",
-        "Even-position term n = 10 × n."
+        "Consider whether the terms form two interleaved patterns.",
+        "Read the even-position terms separately and look at how they change.",
+        "The even-position terms are 10, 20, 30, so the next term is 30."
       ],
       "pattern": {
         "type": "alternating",
@@ -348,11 +348,11 @@
       ],
       "answer": 720,
       "rule": "Factorials",
-      "explanation": "Multiply by 2, 3, 4, and 5; next multiply by 6 to get 720.",
+      "explanation": "The terms are multiplied by consecutive integers: ×2, ×3, ×4, then ×5. Continue with ×6: 120 × 6 = 720.",
       "hints": [
-        "Look at the ratios.",
-        "Divide each term by the previous one and list the multipliers.",
-        "Term n = term (n - 1) × n."
+        "Look at how each term changes to the next.",
+        "Divide each term by the one before it and compare the multipliers.",
+        "The multipliers are 2, 3, 4, 5, so the next is 6; multiply 120 by 6."
       ],
       "pattern": {
         "type": "factorial",
@@ -371,11 +371,11 @@
       ],
       "answer": 720,
       "rule": "Factorials starting at 2",
-      "explanation": "Multiply by 3, 4, and 5; next multiply 120 by 6 to get 720.",
+      "explanation": "Starting with 2!, the terms are multiplied by 3, 4, and 5. Continue with ×6: 120 × 6 = 720.",
       "hints": [
         "Compare each term with the one before it.",
-        "List the multiplier between each pair of terms, then compare them.",
-        "Term n = term (n - 1) × n."
+        "Find the multiplier for each step and see how those multipliers change.",
+        "The multipliers are 3, 4, 5, so the next is 6; multiply 120 by 6."
       ],
       "pattern": {
         "type": "factorial",
@@ -394,11 +394,11 @@
       ],
       "answer": 130,
       "rule": "Gaps grow by 10",
-      "explanation": "The gaps are 5, 15, and 25; the next gap is 35, giving 130.",
+      "explanation": "The gaps are 5, 15, and 25, increasing by 10 each time. The next gap is 35, so 95 + 35 = 130.",
       "hints": [
         "Find the gaps between consecutive terms.",
-        "Write down the gaps and compare the increase from one gap to the next.",
-        "Gap n = previous gap + 10."
+        "Compare the gaps with one another, not just the terms.",
+        "The gaps increase by 10, so the next gap is 35; add it to 95."
       ],
       "pattern": {
         "type": "increasing-difference",
@@ -418,11 +418,11 @@
       ],
       "answer": 163,
       "rule": "Multiply by 3, then subtract 2",
-      "explanation": "Each term is the previous term times 3 minus 2; 55 × 3 − 2 = 163.",
+      "explanation": "Multiply each term by 3, then subtract 2: 3 → 7, 7 → 19, 19 → 55. So the next term is 55 × 3 − 2 = 163.",
       "hints": [
-        "Look for a repeated multiplication with a small adjustment.",
-        "Compare each term with three times its predecessor; note the leftover.",
-        "For consecutive terms, next = current × 3 - 2."
+        "Compare each term with the one before it.",
+        "Try multiplying each term by 3, then check the difference from the next term.",
+        "The rule is to multiply by 3 and subtract 2; apply it to 55."
       ],
       "pattern": {
         "type": "multiply-adjust",
@@ -442,11 +442,11 @@
       ],
       "answer": 364,
       "rule": "Multiply by 3, then add 1",
-      "explanation": "Each term is the previous term times 3 plus 1; 121 × 3 + 1 = 364.",
+      "explanation": "Multiply each term by 3, then add 1: 4 → 13 → 40 → 121. So the next term is 121 × 3 + 1 = 364.",
       "hints": [
-        "Compare each pair using multiplication.",
-        "Compare each term with three times its predecessor; note the leftover.",
-        "For consecutive terms, next = current × 3 + 1."
+        "Compare each term with the one before it.",
+        "Try multiplying a term by 3, then check what must be added to reach the next term.",
+        "The rule is to multiply by 3 and add 1; apply it to 121."
       ],
       "pattern": {
         "type": "multiply-adjust",
