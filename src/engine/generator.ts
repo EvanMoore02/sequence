@@ -246,8 +246,8 @@ function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],a
  if(family==='odd-tile-out'){
   const odd=missingIndex,position=gridPosition(odd,columns);
   const commonKind=(cells.find((tile,index)=>index!==odd&&tile)?.[0].kind??answerShape.kind);
-  sentences.push('Eight tiles contain a '+shapeNames[commonKind]+'. The '+position+' tile contains '+answerDescription+', so it is the one that breaks the pattern.');
-  sentences.push('Choose that outlier: Option '+letter+' shows it.');return sentences.join(' ');
+  sentences.push('Eight tiles follow the same rule and contain a '+shapeNames[commonKind]+'. The '+position+' tile contains '+answerDescription+', so it is the one that breaks the pattern.');
+  sentences.push('That makes it the clear outlier. Choose it: Option '+letter+' shows it.');return sentences.join(' ');
  }
  if(family==='diagonal-symmetry'){
   const mirrorIndex=(missingIndex%columns)*columns+Math.floor(missingIndex/columns),mirror=cells[mirrorIndex] as VisualTile;
@@ -260,7 +260,7 @@ function visualAnswerExplanation(family:MatrixFamily,cells:(VisualTile|null)[],a
  }
  if(family==='shape-overlap'){
   const left=cells[6] as VisualTile,right=cells[7] as VisualTile,shared=left.filter(shape=>right.some(other=>other.kind===shape.kind)).map(shape=>shapeNames[shape.kind]);
-  sentences.push('In each row, the third tile keeps only the shapes shared by the first two. In the bottom row, the shared '+(shared.length===1?'shape is ':'shapes are ')+(shared.join(' and ')||'none')+'.');
+  sentences.push('In each row, the third tile keeps only the shapes shared by the first two tiles. In the bottom row, the shared '+(shared.length===1?'shape is ':'shapes are ')+(shared.join(' and ')||'none')+'.');
   sentences.push('That makes the missing tile '+answerDescription+'. Option '+letter+' shows the overlap.');return sentences.join(' ');
  }
  if(family==='shape-xor'||family==='shape-union'){

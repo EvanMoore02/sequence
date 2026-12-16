@@ -40,10 +40,11 @@ describe('practice puzzle generator',()=>{
   const puzzle=template.generate(()=>0.25);
   expect(puzzle.pattern.type).toBe('alternating-operation');
   if(puzzle.pattern.type!=='alternating-operation')throw new Error('Expected alternating operations.');
-  expect([puzzle.pattern.factorA,puzzle.pattern.offsetA]).not.toEqual([puzzle.pattern.factorB,puzzle.pattern.offsetB]);
+  const pattern=puzzle.pattern;
+  expect([pattern.factorA,pattern.offsetA]).not.toEqual([pattern.factorB,pattern.offsetB]);
   expect(puzzle.explanation).toContain('Apply these in turn to each term:');
   const terms=[...puzzle.sequence,puzzle.answer];
-  expect(terms.slice(1).map((term,index)=>term-terms[index]* (index%2===0?puzzle.pattern.factorA:puzzle.pattern.factorB))).toEqual(terms.slice(1).map((_,index)=>index%2===0?puzzle.pattern.offsetA:puzzle.pattern.offsetB));
+  expect(terms.slice(1).map((term,index)=>term-terms[index]*(index%2===0?pattern.factorA:pattern.factorB))).toEqual(terms.slice(1).map((_,index)=>index%2===0?pattern.offsetA:pattern.offsetB));
  });
  it('uses distinct visual reasoning families with eight validated options',()=>{
   const visual=templates.find((template)=>template.id==='visual-matrix')!;
@@ -71,7 +72,7 @@ describe('practice puzzle generator',()=>{
     if(shape.rotation)expect(explanation).toContain(shape.rotation+' degrees clockwise');
     if(shape.slot!==undefined)expect(explanation).toContain(['top-left','top-right','bottom-left','bottom-right'][shape.slot]);
    }
-   const familyTerms:Record<string,string>={'attribute-cycle':'shape advances','row-distribution':'row 3 and column',reflection:'mirror','count-progression':'count rises by one','shape-xor':'remove it and keep the other shapes','shape-union':'keep it once','orbit-movement':'one corner clockwise','analogy-transform':'bottom row','nested-shapes':'larger outer shape','shape-overlap':'shared by the first two tiles','diagonal-symmetry':'mirrors across','odd-tile-out':'follows the same rule'};
+   const familyTerms:Record<string,string>={'attribute-cycle':'shape advances','row-distribution':'row 3 and column',reflection:'mirror','count-progression':'count rises by one','shape-xor':'remove it and keep the other shapes','shape-union':'keep it once','orbit-movement':'one corner clockwise','analogy-transform':'bottom row','nested-shapes':'larger outer shape','shape-overlap':'shared by the first two tiles','diagonal-symmetry':'mirrors across','odd-tile-out':'follow the same rule'};
    expect(explanation).toContain(familyTerms[matrix.family!]);
   }
   expect(families.size).toBe(12);
