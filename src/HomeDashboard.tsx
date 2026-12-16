@@ -42,7 +42,7 @@ export default function HomeDashboard({
       <div className="home-hero">
         <label>DAILY REASONING PUZZLE</label>
         <h1>Find the pattern.<br /><i>Find what comes next.</i></h1>
-        <p>Five puzzles a day. Hints are there if you need them.</p>
+        <p>A fresh set of five pattern puzzles each day, with hints when you need them.</p>
       </div>
 
 
@@ -68,7 +68,7 @@ export default function HomeDashboard({
             <span><b>Practice</b><small>Explore patterns at your own pace.</small></span><ArrowRight size={17} />
           </button>
           <button className="home-mode-card" onClick={onEndless}>
-            <span><b>Endless</b><small>Classic or race the 3-minute clock.</small></span><ArrowRight size={17} />
+            <span><b>Endless</b><small>Play Survival without a timer or race the 3-minute clock.</small></span><ArrowRight size={17} />
           </button>
         </div>
       </section>

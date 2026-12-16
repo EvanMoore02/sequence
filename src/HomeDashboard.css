@@ -1,3 +1,53 @@
 .home-screen{width:min(calc(100% - 36px),600px);margin:auto;padding:28px 0 42px}.home-date{display:flex;align-items:center;justify-content:center;gap:7px;color:#858b82;font-size:11px}.home-hero{text-align:center;margin:34px 0 25px}.home-hero>label,.home-modes-heading>label{font-size:9px;font-weight:700;letter-spacing:.16em;color:#899087}.home-hero h1{font:600 clamp(30px,6vw,42px)/1.16 Manrope,sans-serif;letter-spacing:-.05em;margin:9px 0 8px}.home-hero h1 i{font-style:normal;color:#63816a}.home-hero p{font-size:12px;color:#858b82;margin:0}.home-daily-card{padding:21px 23px 17px}.home-daily-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.home-daily-heading label{font-size:9px;font-weight:700;letter-spacing:.15em;color:#899087}.home-daily-heading h2{font:600 19px Manrope,sans-serif;margin:6px 0 0}.home-daily-heading h2 span{font:500 12px 'DM Sans',sans-serif;color:#92978e}.home-status{flex:none;border-radius:20px;background:#eef3eb;padding:6px 9px;color:#56755a;font-size:9px;font-weight:600}.home-status.complete{background:#e7f1e6;color:#426e49}.home-progress-copy{display:flex;justify-content:space-between;margin:21px 0 7px;color:#777d73;font-size:11px}.home-progress-copy b{color:#354138}.home-progress-copy small{color:#a0a49d}.home-progress-track{height:4px;background:#eff0eb;border-radius:8px;margin-bottom:15px;overflow:hidden}.home-progress-track i{display:block;height:100%;background:#6b9470;transition:width .3s}.home-save-note{display:block;margin-top:11px;text-align:center;color:#969c92;font-size:9px}.home-modes{margin-top:25px}.home-modes-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}.home-modes-heading>span{font-size:10px;color:#969c92}.home-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.home-mode-card{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left}.home-mode-card>span{display:flex;flex-direction:column;gap:4px}.home-mode-card b{font:600 12px Manrope,sans-serif}.home-mode-card small{font-size:9px;line-height:1.4;color:#858b82}.home-mode-card>svg{flex:none;color:#82917e}.home-mode-card:hover{border-color:#cdd9ca;background:#fbfcf9}.home-preview-link{display:flex;align-items:center;gap:5px;margin:15px auto 0;padding:6px;border:0;background:none;color:#758472;font-size:9px}.home-streak-note{text-align:center;color:#a0a49c;font-size:9px;margin:14px 0 0}:root[data-theme=dark] .home-mode-card{background:#202720;border-color:#39443a;color:#edf1eb}:root[data-theme=dark] .home-mode-card:hover{background:#232d24;border-color:#526552}:root[data-theme=dark] .home-mode-card small{color:#a6aea2}:root[data-theme=dark] .home-status{background:#2b3a2c;color:#b9d2b7}:root[data-theme=dark] .home-progress-track{background:#303a31}@media(max-width:500px){.home-screen{padding-top:21px}.home-hero{margin:28px 0 21px}.home-daily-card{padding:18px 17px 15px}.home-mode-grid{grid-template-columns:1fr}.home-mode-card{padding:12px 13px}}
 
 @media(max-width:500px){.home-mode-card{min-height:76px;padding:12px 13px}.home-mode-card>span{gap:5px}.home-mode-card small{max-width:34ch}.home-mode-card>svg{width:18px;height:18px}}:root[data-theme=dark] .home-date,:root[data-theme=dark] .home-hero>label,:root[data-theme=dark] .home-modes-heading>label{color:#c0c9bd}:root[data-theme=dark] .home-hero p,:root[data-theme=dark] .home-modes-heading>span,:root[data-theme=dark] .home-progress-copy,:root[data-theme=dark] .home-save-note,:root[data-theme=dark] .home-streak-note{color:#b7c1b5}:root[data-theme=dark] .home-daily-heading label,:root[data-theme=dark] .home-daily-heading h2 span,:root[data-theme=dark] .home-progress-copy small{color:#bdc7ba}:root[data-theme=dark] .home-mode-card>svg{color:#b5c7b1}
+
+/* A wider home layout uses desktop space while keeping the challenge card prominent. */
+.home-screen{width:min(calc(100% - 48px),1040px);display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);column-gap:clamp(36px,6vw,78px);row-gap:28px;padding:34px 0 52px}
+.home-date{grid-column:1/-1;justify-content:flex-start;font-size:12px}
+.home-hero{grid-column:1;grid-row:2;align-self:center;text-align:left;margin:0;max-width:48ch}
+.home-hero>label,.home-modes-heading>label{font-size:10px}
+.home-hero h1{font-size:clamp(38px,4.3vw,54px);line-height:1.12;margin:12px 0}
+.home-hero p{font-size:15px;line-height:1.55;max-width:38ch}
+.home-daily-card{grid-column:2;grid-row:2;padding:27px 29px 22px;border-radius:18px;box-shadow:0 14px 36px #2d342c0b}
+.home-daily-heading h2{font-size:21px}
+.home-status{font-size:11px;padding:7px 11px}
+.home-progress-copy{font-size:13px}
+.home-save-note{font-size:11px}
+.home-modes{grid-column:1/-1;margin-top:0;padding-top:22px;border-top:1px solid var(--line)}
+.home-modes-heading{margin-bottom:12px}
+.home-modes-heading>span{font-size:12px}
+.home-mode-grid{gap:12px}
+.home-mode-card{min-height:82px;padding:17px 18px;border-radius:12px}
+.home-mode-card b{font-size:14px}
+.home-mode-card small{font-size:11px;line-height:1.5}
+.home-streak-note,.home-preview-link{grid-column:1/-1;font-size:11px}
+@media(max-width:760px){.home-screen{display:block;width:min(calc(100% - 36px),600px);padding:25px 0 42px}.home-date{justify-content:center}.home-hero{text-align:center;margin:30px 0 22px}.home-hero h1{font-size:clamp(32px,7vw,44px)}.home-hero p{font-size:13px;margin:0 auto}.home-daily-card{padding:21px 23px 17px;border-radius:15px}.home-save-note{font-size:10px}.home-modes{margin-top:24px;padding-top:0;border-top:0}.home-mode-card{min-height:76px;padding:13px 14px}.home-mode-card b{font-size:13px}.home-mode-card small{font-size:10px}}
+@media(max-width:500px){.home-screen{width:calc(100% - 32px);padding-top:21px}.home-daily-card{padding:18px 17px 15px}.home-mode-grid{grid-template-columns:1fr}.home-mode-card{padding:12px 13px}}
+
+/* Put the daily challenge first and give it the strongest visual weight. */
+.home-screen{width:min(calc(100% - 48px),900px);display:block;padding:34px 0 52px}
+.home-date{justify-content:center;font-size:12px}
+.home-hero{text-align:center;margin:30px auto 26px;max-width:680px}
+.home-hero>label{font-size:10px;letter-spacing:.18em}
+.home-hero h1{font-size:clamp(38px,5vw,52px);line-height:1.12;margin:12px 0}
+.home-hero p{font-size:15px;line-height:1.55;margin:0 auto;max-width:46ch}
+.home-daily-card{width:min(100%,760px);margin:0 auto;padding:32px 36px 25px;border:1px solid #dce5da;border-radius:20px;background:linear-gradient(150deg,#fff 0%,#fbfcf9 100%);box-shadow:0 18px 48px #26332712}
+.home-daily-heading label{font-size:10px;letter-spacing:.17em}
+.home-daily-heading h2{font-size:25px;margin-top:8px}
+.home-status{font-size:11px;padding:8px 12px}
+.home-progress-copy{margin:26px 0 9px;font-size:13px}
+.home-progress-track{height:6px;margin-bottom:20px}
+.home-daily-card>.primary{height:56px;border-radius:10px;font-size:14px;box-shadow:0 5px 14px #263d2b20}
+.home-save-note{font-size:11px;margin-top:13px}
+.home-modes{width:min(100%,760px);margin:30px auto 0;padding-top:22px;border-top:1px solid var(--line)}
+.home-modes-heading{margin-bottom:13px}
+.home-modes-heading>label{font-size:10px}
+.home-modes-heading>span{font-size:11px}
+.home-mode-grid{gap:12px}
+.home-mode-card{min-height:74px;padding:15px 17px;border-radius:12px;background:#ffffffa8}
+.home-mode-card b{font-size:13px}
+.home-mode-card small{font-size:10px;line-height:1.45}
+.home-preview-link,.home-streak-note{font-size:11px}
+@media(max-width:760px){.home-screen{width:min(calc(100% - 36px),600px);padding:25px 0 42px}.home-hero{margin:28px auto 22px}.home-hero h1{font-size:clamp(34px,7vw,44px)}.home-hero p{font-size:13px}.home-daily-card{padding:23px 22px 18px;border-radius:16px}.home-daily-heading h2{font-size:21px}.home-progress-copy{margin:20px 0 8px}.home-daily-card>.primary{height:50px}.home-modes{margin-top:24px;padding-top:18px}}
+@media(max-width:500px){.home-screen{width:calc(100% - 32px);padding-top:21px}.home-hero{margin:25px auto 20px}.home-hero h1{font-size:clamp(31px,8vw,38px)}.home-daily-card{padding:19px 17px 16px}.home-mode-grid{grid-template-columns:1fr}.home-mode-card{min-height:70px;padding:12px 13px}}

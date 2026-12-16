@@ -218,27 +218,51 @@ test('Hard Practice hides and accepts the next number', async ({ page }) => {
   await expect(page.locator('.practice-prompt .success')).toHaveCount(1);
 });
 
-test('Endless can be solved and advanced with the Next puzzle action', async ({ page }) => {
+async function submitEndlessAnswer(page: Page, correct: boolean) {
+  const answer = await page.evaluate(async (isCorrect) => {
+    const saved = JSON.parse(localStorage.getItem('sequence.endless.v2') || 'null');
+    const puzzle = saved?.run?.puzzle;
+    if (!puzzle) throw new Error('Endless puzzle is unavailable');
+    if (puzzle.visualPattern) {
+      const index = isCorrect ? puzzle.visualPattern.answerIndex : (puzzle.visualPattern.answerIndex + 1) % puzzle.visualPattern.choices.length;
+      return { kind: 'visual' as const, value: String.fromCharCode(65 + index) };
+    }
+    if (puzzle.shapePattern) {
+      const value = isCorrect ? puzzle.shapePattern.answer : puzzle.shapePattern.choices.find((shape: string) => shape !== puzzle.shapePattern.answer);
+      return { kind: 'shape' as const, value };
+    }
+    if (puzzle.letterPattern) {
+      const value = isCorrect ? puzzle.letterPattern.answer : puzzle.letterPattern.answer === 'Z' ? 'A' : 'Z';
+      return { kind: 'text' as const, value };
+    }
+    const { missingTerms } = await import('/src/engine/missingTerms.ts');
+    const values = missingTerms(puzzle) as number[];
+    return { kind: 'text' as const, value: isCorrect ? values.join(', ') : values.map((item, index) => String(item + (index === 0 ? 1 : 0))).join(', ') };
+  }, correct);
+
+  if (answer.kind === 'visual') {
+    await page.getByRole('button', { name: new RegExp('^Option ' + answer.value + ':') }).click();
+    await page.getByRole('button', { name: /submit selected figure/i }).click();
+  } else if (answer.kind === 'shape') {
+    await page.locator('.shape-choices').getByRole('button', { name: answer.value }).click();
+    await page.locator('.shape-choices').getByRole('button', { name: /submit answer/i }).click();
+  } else {
+    await page.getByLabel('Your answer').fill(answer.value);
+    await page.getByRole('button', { name: /submit answer/i }).click();
+  }
+}
+
+test('Endless can be solved and automatically advances to the next puzzle', async ({ page }) => {
   await openFreshGame(page);
   await page.getByRole('button', { name: /endless/i }).click();
-  await page.getByRole('button', { name: /start classic/i }).click();
+  await page.getByRole('button', { name: /start survival/i }).click();
 
-  const answers = await page.evaluate(async () => {
-    const saved = JSON.parse(localStorage.getItem('sequence.endless.v1') || 'null');
-    const { missingTerms } = await import('/src/engine/missingTerms.ts');
-    return saved?.run?.puzzle ? missingTerms(saved.run.puzzle) as number[] : null;
-  });
-  expect(answers).not.toBeNull();
-
-  await page.getByLabel('Your answer').fill(answers!.join(', '));
-  await page.getByRole('button', { name: /submit answer/i }).click();
-  await expect(page.locator('.earned')).toBeVisible();
-
-  const nextPuzzle = page.getByRole('button', { name: /next puzzle/i });
-  await expect(nextPuzzle).toBeVisible();
-  await expect(nextPuzzle).toBeInViewport();
-  await nextPuzzle.click();
-  await expect(page.getByRole('heading', { name: 'Puzzle 2' })).toBeVisible();
+  await submitEndlessAnswer(page, true);
+  await expect(page.getByRole('heading', { name: 'Puzzle 2' })).toBeVisible({ timeout: 5000 });
+  const run = await page.evaluate(() => JSON.parse(localStorage.getItem('sequence.endless.v2') || 'null')?.run);
+  expect(run.solved).toBe(1);
+  expect(run.score).toBe(1);
+  expect(run.lives).toBe(3);
 });
 
 for (const scenario of [

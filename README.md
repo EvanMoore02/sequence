@@ -15,7 +15,7 @@ Open the local URL printed by Vite. Daily progress, Practice and Endless session
 
 - **Daily Challenge:** five date-selected puzzles, three attempts each, two useful hints, scoring (100/70/40 points by hints used), extra-try penalties, streaks, and results.
 - **Practice:** choose Easy, Medium, or Hard, or mix the available puzzles; attempts are unlimited.
-- **Endless:** three lives, three difficulty levels that rise every three solves, points based on guesses and up to two hints (100/70/40 starting points), and a personal best.
+- **Endless:** untimed Survival and 3-minute modes, one try per puzzle, three misses end a run, difficulty rises every three puzzles, score and personal best count puzzles solved, and past puzzles can be reviewed.
 
 ## Settings and statistics
 

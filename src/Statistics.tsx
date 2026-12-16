@@ -1,5 +1,5 @@
 import{ArrowLeft,BarChart3,Flame,Target,Trophy}from'lucide-react';import{summarizeDaily}from'./engine/statistics';import type{Stats}from'./types';
-function endlessBest(){try{return Number((JSON.parse(localStorage.getItem('sequence.endless.v1')||'{}') as {best?:number}).best)||0}catch{return 0}}
+function endlessBest(){try{return Number((JSON.parse(localStorage.getItem('sequence.endless.v2')||'{}') as {best?:number}).best)||0}catch{return 0}}
 function dayLabel(date:string){return new Date(date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})}
 function scoreLabel(value:number|null){return value===null?'—':value.toLocaleString()}
 function timeLabel(value:number|null){if(value===null)return'—';const totalSeconds=Math.floor(value/1000);return String(Math.floor(totalSeconds/60)).padStart(2,'0')+':'+String(totalSeconds%60).padStart(2,'0')}
