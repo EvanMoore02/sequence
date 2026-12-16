@@ -1,0 +1,29 @@
+:root{--control-text:#405043;--control-muted:#657365;--control-border:#dce4d8;--control-surface:#f6f8f3;--control-hover:#edf3e9;--control-active:#e8f0e5;--control-active-border:#799779;--primary-button:#314637;--primary-button-hover:#405b48;--primary-button-text:#fff}
+:root[data-theme=dark]{--control-text:#e5ece2;--control-muted:#c0ccbd;--control-border:#485449;--control-surface:#242d24;--control-hover:#2d382d;--control-active:#2a402c;--control-active-border:#89a987;--primary-button:#527a58;--primary-button-hover:#638c69;--primary-button-text:#fff}
+:root[data-contrast=high]{--control-text:#17231a;--control-muted:#344438;--control-border:#687468;--primary-button:#173d21;--primary-button-hover:#24552e}
+:root[data-theme=dark][data-contrast=high]{--control-text:#fff;--control-muted:#f0f5ee;--control-border:#b7c3b5;--control-surface:#111611;--control-hover:#202a20;--control-active:#2b422f;--control-active-border:#c0d4b9;--primary-button:#426e49;--primary-button-hover:#56845e}
+
+nav button,.back,.home-preview-link,.review-puzzle-head button,.endless-change-mode,.skip-puzzle,.sample-skip,.reset-settings{color:var(--control-muted)}
+nav button:hover{background:var(--control-hover);color:var(--control-text)}
+.level-list button{border-top-color:var(--control-border)}
+.level-list button svg,.home-preview-link svg{color:var(--control-muted)}
+.home-mode-card,.endless-mode-card,.daily-preview-actions button,.practice-category-heading>button,.practice-difficulty-feedback button:not([aria-pressed=true]),.setting-choice,.friend-invite-button,.friend-invite-options button,.shape-choices>button:not(.submit){background:var(--control-surface);color:var(--control-text);border-color:var(--control-border)}
+.home-mode-card:hover,.endless-mode-card:hover:not(:disabled),.daily-preview-actions button:hover,.practice-category-heading>button:hover,.setting-choice:hover,.friend-invite-options button:hover:not(:disabled),.shape-choices>button:not(.submit):hover{background:var(--control-hover);border-color:var(--control-active-border);color:var(--control-text)}
+.endless-mode-card.timed{background:var(--control-active);border-color:var(--control-border)}
+.endless-mode-cta,.endless-start>div:first-child strong{color:var(--control-muted)}
+.practice-difficulty-feedback button[aria-pressed=true],.setting-choice.selected,.shape-choices>button[aria-pressed=true]{background:var(--control-active);border-color:var(--control-active-border);color:var(--control-text)}
+.visual-options button>.visual-option-label{color:var(--control-muted)}
+.resultrow>strong{color:var(--control-muted)}
+.primary,.submit,.share,.friend-incoming button{background:var(--primary-button);color:var(--primary-button-text)}
+.primary:hover,.submit:hover:not(:disabled),.share:hover,.friend-incoming button:hover{background:var(--primary-button-hover);color:var(--primary-button-text)}
+.tutorial-sample{background:var(--control-surface);border-color:var(--control-border);color:var(--control-text)}
+.tutorial-sample:hover{background:var(--control-hover);border-color:var(--control-active-border)}
+.skip-confirm-accept{background:#9a423b;color:#fff}
+
+:root[data-theme=dark] .home-mode-card,:root[data-theme=dark] .endless-mode-card,:root[data-theme=dark] .daily-preview-actions button,:root[data-theme=dark] .practice-category-heading>button,:root[data-theme=dark] .practice-difficulty-feedback button,:root[data-theme=dark] .setting-choice,:root[data-theme=dark] .friend-invite-button,:root[data-theme=dark] .friend-invite-options button,:root[data-theme=dark] .shape-choices>button:not(.submit){background:var(--control-surface);color:var(--control-text);border-color:var(--control-border)}
+:root[data-theme=dark] .endless-mode-card.timed,:root[data-theme=dark] .practice-difficulty-feedback button[aria-pressed=true],:root[data-theme=dark] .setting-choice.selected,:root[data-theme=dark] .shape-choices>button[aria-pressed=true]{background:var(--control-active);border-color:var(--control-active-border);color:var(--control-text)}
+:root[data-theme=dark] .endless-mode-cta,:root[data-theme=dark] .endless-start>div:first-child strong,:root[data-theme=dark] .home-preview-link,:root[data-theme=dark] .review-puzzle-head button,:root[data-theme=dark] .visual-options button>.visual-option-label{color:var(--control-muted)}
+:root[data-theme=dark] .endless-mode-card:hover:not(:disabled),:root[data-theme=dark] .endless-mode-card.timed:hover:not(:disabled),:root[data-theme=dark] .home-mode-card:hover,:root[data-theme=dark] .daily-preview-actions button:hover,:root[data-theme=dark] .practice-category-heading>button:hover,:root[data-theme=dark] .friend-invite-options button:hover:not(:disabled),:root[data-theme=dark] .shape-choices>button:not(.submit):hover{background:var(--control-hover);border-color:var(--control-active-border);color:var(--control-text)}
+:root[data-theme=dark] .skip-confirm-accept{background:#a94e46;color:#fff}
+:root[data-theme=dark] .resultrow>span{background:#334c34;color:#bdddba}
+:root[data-theme=dark] button:focus-visible,:root[data-theme=dark] a:focus-visible,:root[data-theme=dark] input:focus-visible{outline-color:#b4d3ac}

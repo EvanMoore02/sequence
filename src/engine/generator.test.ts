@@ -35,6 +35,16 @@ describe('practice puzzle generator',()=>{
    expect(terms.slice(0,-1).every((term)=>!String(term).includes('0'))).toBe(true);
   }
  });
+ it('keeps alternating-operation puzzles genuinely alternating',()=>{
+  const template=templates.find((item)=>item.id==='alternating-operations')!;
+  const puzzle=template.generate(()=>0.25);
+  expect(puzzle.pattern.type).toBe('alternating-operation');
+  if(puzzle.pattern.type!=='alternating-operation')throw new Error('Expected alternating operations.');
+  expect([puzzle.pattern.factorA,puzzle.pattern.offsetA]).not.toEqual([puzzle.pattern.factorB,puzzle.pattern.offsetB]);
+  expect(puzzle.explanation).toContain('Apply these in turn to each term:');
+  const terms=[...puzzle.sequence,puzzle.answer];
+  expect(terms.slice(1).map((term,index)=>term-terms[index]* (index%2===0?puzzle.pattern.factorA:puzzle.pattern.factorB))).toEqual(terms.slice(1).map((_,index)=>index%2===0?puzzle.pattern.offsetA:puzzle.pattern.offsetB));
+ });
  it('uses distinct visual reasoning families with eight validated options',()=>{
   const visual=templates.find((template)=>template.id==='visual-matrix')!;
   const families=new Set<string>();

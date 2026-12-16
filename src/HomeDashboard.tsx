@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays } from 'lucide-react';
 import type { Run, Stats } from './types';
 import DailyUnavailable from './DailyUnavailable';
 import { FriendInvite } from './FriendChallenge';
+import './HomeOnboarding.css';
 
 import './HomeDashboard.css';
 
@@ -55,6 +56,7 @@ export default function HomeDashboard({
           </div>
           <div className="home-progress-copy"><span>Your progress</span><b>{run.results.length}<small> / 5</small></b></div>
           <div className="home-progress-track"><i style={{ width: run.results.length * 20 + '%' }} /></div>
+          <p className="home-rules-note">Hints reveal clues and lower the starting score: 100, 70, or 40 points. Extra tries cost 10 points; skipping earns 0 and can’t be undone.</p>
           <button className="primary" onClick={onStart}>{complete ? 'View results' : run.startedAt ? 'Continue challenge' : 'Play today’s challenge'}<ArrowRight size={17} /></button>
           <small className="home-save-note">Progress saves automatically · No time limit</small>
           <FriendInvite onCreated={onFriendRoomCreated} />
