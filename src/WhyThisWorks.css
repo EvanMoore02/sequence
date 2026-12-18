@@ -13,3 +13,5 @@
 @keyframes answer-correct-calm{50%{transform:scale(1.04);box-shadow:0 0 0 3px #71987518}}
 :root[data-theme=dark] .visual-cell.walkthrough-cell-active,:root[data-theme=dark] .tile.walkthrough-shape-active{outline-color:#87a985}
 @media(prefers-reduced-motion:reduce){.visual-cell.walkthrough-cell-active,.tile.walkthrough-shape-active{animation:none!important}}
+
+.compact-shape-answer{padding:16px 18px 14px}.compact-shape-answer .answer-feedback{margin:8px 0;padding:8px 10px}.compact-shape-answer .dialog-result-note{margin:6px 0}.compact-shape-answer .why-works{margin:8px 0;padding:9px 10px}.compact-shape-answer .why-works-visual-demo{margin:6px auto;padding:6px 5px}.compact-shape-answer .why-works-toggle{padding:6px 0 0}

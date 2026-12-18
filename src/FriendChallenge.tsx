@@ -121,7 +121,7 @@ export default function FriendChallengeSession({ lobbyId, onExit }: { lobbyId: s
           if (resultCount === 2) setPhase('complete');
           else if (resultCount === 1 && runFinished.current) setPhase('finished');
           else if (!gameStarted.current && phase === 'loading') setPhase('waiting');
-        }, reason => { if (alive) { setError(reason.message); setPhase('error'); } });
+        }, reason => { if (alive) { setError(/permission_denied|permission denied/i.test(reason.message) ? 'This invite is unavailable to this player. The room may already have been claimed, this browser may be using a different anonymous sign-in, or the deployed Firebase rules may be out of date. Ask the host for a fresh link; if a new link also fails, deploy database.rules.json to Firebase.' : reason.message); setPhase('error'); } });
       } catch (reason) {
         if (!alive) return;
         setError(reason instanceof Error && reason.message.includes('operation-not-allowed')

@@ -189,9 +189,6 @@ function operationLabel(puzzle: Puzzle, terms: string[], index: number, differen
   }
 }
 
-const kindName: Record<string, string> = { triangle: 'triangle', pentagon: 'pentagon', arrow: 'arrow', 'l-block': 'L-shape' };
-const cornerName = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-
 function visualRowTiles(puzzle: Puzzle, rowIndex: number): VisualTile[] {
   const visual = puzzle.visualPattern!;
   const columns = visual.columns ?? 3;
@@ -220,39 +217,18 @@ function VisualAction({ puzzle, rowIndex }: { puzzle: Puzzle; rowIndex: number }
 }
 
 function visualRowCaption(puzzle: Puzzle, rowIndex: number): string {
-  const visual = puzzle.visualPattern!;
-  const row = visualRowTiles(puzzle, rowIndex);
-  const label = (tile: NonNullable<typeof row[number]>) => tile.length ? tile.map((shape) => {
-    const count = shape.count ?? 1;
-    const name = kindName[shape.kind] ?? shape.kind;
-    const position = shape.slot === undefined ? '' : ' at ' + cornerName[shape.slot];
-    const turn = shape.rotation ? ', turned ' + shape.rotation + '°' : '';
-    const fill = shape.fill === 'outline' ? 'outline ' : '';
-    return `${count > 1 ? count + ' ' : ''}${fill}${name}${shape.inside ? ' with ' + kindName[shape.inside] + ' inside' : ''}${position}${turn}`;
-  }).join(' + ') : 'empty';
-  const items = row.map(label);
-  const family = visual.family;
-  if (family === 'count-progression') return `Across row ${rowIndex + 1}, the ${row[0]?.[0] ? kindName[row[0][0].kind] : 'shape'} stays the same while the count goes ${row.map((tile) => tile[0]?.count ?? 0).join(' → ')}.`;
-  if (family === 'orbit-movement') return `Across row ${rowIndex + 1}, the same shape moves ${row.map((tile) => tile[0]?.slot === undefined ? 'through the corners' : cornerName[tile[0].slot]).join(' → ')}.`;
-  if (family === 'shape-xor' || family === 'shape-union' || family === 'shape-overlap') {
-    const operation = family === 'shape-xor' ? 'Shared shapes cancel; the rest remain.' : family === 'shape-overlap' ? 'Only the shared shapes remain.' : 'Combine the shapes, keeping each only once.';
-    return `Row ${rowIndex + 1}: ${items[0]} and ${items[1]} → ${items[2]}. ${operation}`;
-  }
-  if (family === 'row-distribution') return `Across row ${rowIndex + 1}: ${items.join(' → ')}. Each shape appears once in the row.`;
-  if (family === 'nested-shapes') return `Across row ${rowIndex + 1}, compare the outer shape and the shape inside: ${items.join(' → ')}.`;
-  if (family === 'reflection') return `Row ${rowIndex + 1}: the outside shapes mirror around the center tile. The center continues the shape cycle: ${items.join(' → ')}.`;
-  if (family === 'diagonal-symmetry') return `Row ${rowIndex + 1}: compare each tile with its partner across the top-left to bottom-right diagonal.`;
-  if (family === 'odd-tile-out') return `Row ${rowIndex + 1} contains ${items.join(', ')}. Look for the one tile whose shape differs from the others.`;
-  const changes = row.slice(1).map((tile, index) => {
-    const before = row[index]?.[0], after = tile?.[0];
-    if (!before || !after) return '';
-    const features: string[] = [];
-    if (before.kind !== after.kind) features.push(`${kindName[before.kind]} → ${kindName[after.kind]}`);
-    if (before.fill !== after.fill) features.push(`${before.fill} → ${after.fill} fill`);
-    if (before.rotation !== after.rotation) features.push(`${before.rotation}° → ${after.rotation}° turn`);
-    if ((before.count ?? 1) !== (after.count ?? 1)) features.push(`${before.count ?? 1} → ${after.count ?? 1} shapes`);
-    if (before.slot !== after.slot && before.slot !== undefined && after.slot !== undefined) features.push(`${cornerName[before.slot]} → ${cornerName[after.slot]}`);
-    return features.length ? features.join(', ') : 'same features';
-  });
-  return `Row ${rowIndex + 1}: ${changes.join('; then ')}.`;
+  const family = puzzle.visualPattern?.family;
+  const rule = family === 'shape-xor' ? 'Shared shapes cancel; keep the others.'
+    : family === 'shape-union' ? 'Combine the first two tiles and keep each shape once.'
+    : family === 'shape-overlap' ? 'Keep only shapes shared by the first two tiles.'
+    : family === 'count-progression' ? 'The count rises by one, then wraps back to one.'
+    : family === 'orbit-movement' ? 'The same shape moves one corner clockwise each step.'
+    : family === 'row-distribution' ? 'Each row and column uses each shape once.'
+    : family === 'nested-shapes' ? 'The outer and inner shapes each follow a cycle.'
+    : family === 'reflection' ? 'The outside shapes mirror; the center follows the cycle.'
+    : family === 'diagonal-symmetry' ? 'Tiles mirror across the main diagonal.'
+    : family === 'odd-tile-out' ? 'Eight tiles share a rule; one breaks it.'
+    : family === 'analogy-transform' ? 'Apply the top-row change to the bottom row.'
+    : 'Follow the repeating shape, fill, and rotation pattern.';
+  return family === 'odd-tile-out' ? rule : 'Row ' + (rowIndex + 1) + ': ' + rule;
 }
