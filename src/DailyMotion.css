@@ -1,0 +1,11 @@
+/* Small, purposeful motion for the Daily Challenge. */
+.steps .done{transform-origin:left center;animation:daily-progress-fill .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes daily-progress-fill{0%{opacity:.55;transform:scaleX(.16) scaleY(1.2)}68%{opacity:1;transform:scaleX(1.05) scaleY(1.42)}100%{opacity:1;transform:scaleX(1) scaleY(1.35)}}
+.compact-shape-answer .visual-cell.visual-answer-cell{animation:visual-answer-snap .56s cubic-bezier(.2,.8,.2,1) both}
+@keyframes visual-answer-snap{0%{opacity:.55;transform:scale(.72);box-shadow:0 0 0 0 #83a68400}62%{opacity:1;transform:scale(1.1);box-shadow:0 0 0 5px #83a68442}100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 #83a68400}}
+.challenge-complete .resulthero>svg{transform-origin:center;animation:daily-completion-mark .72s cubic-bezier(.2,.8,.2,1) both}
+.challenge-complete .score{animation:daily-score-arrive .54s .12s cubic-bezier(.2,.8,.2,1) both}
+@keyframes daily-completion-mark{0%{opacity:0;transform:translateY(5px) scale(.68) rotate(-12deg)}70%{opacity:1;transform:translateY(0) scale(1.12) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes daily-score-arrive{0%{opacity:.55;transform:translateY(7px) scale(.94)}75%{opacity:1;transform:translateY(0) scale(1.035)}100%{opacity:1;transform:scale(1)}}
+:root[data-motion=reduce] .steps .done,:root[data-motion=reduce] .compact-shape-answer .visual-cell.visual-answer-cell,:root[data-motion=reduce] .challenge-complete .resulthero>svg,:root[data-motion=reduce] .challenge-complete .score{animation:none!important}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .steps .done,:root:not([data-motion=full]) .compact-shape-answer .visual-cell.visual-answer-cell,:root:not([data-motion=full]) .challenge-complete .resulthero>svg,:root:not([data-motion=full]) .challenge-complete .score{animation:none!important}}

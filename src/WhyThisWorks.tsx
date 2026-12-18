@@ -1,15 +1,19 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play } from 'lucide-react';
 import type { Puzzle, VisualTile } from './types';
 import SequenceDisplay, { TileImage } from './SequenceDisplay';
 import { readSettings } from './engine/settings';
 import './WhyThisWorks.css';
 
+type TermTrace = { width: number; height: number; path: string; x: number; y: number };
+
 type PatternInfo = { type: string; step?: number; factor?: number; offset?: number; oddStep?: number; evenStep?: number; byPosition?: boolean; factorA?: number; factorB?: number; offsetA?: number; offsetB?: number; growth?: number; firstDifference?: number; exponent?: number; modulus?: number; firstStep?: number; secondStep?: number; sides?: number; start?: number };
 
 export default function WhyThisWorks({ puzzle }: { puzzle: Puzzle }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const termsRef = useRef<HTMLDivElement>(null);
+  const [termTrace, setTermTrace] = useState<TermTrace | null>(null);
   const terms = useMemo((): string[] => {
     if (puzzle.letterPattern) return [...puzzle.letterPattern.sequence, puzzle.letterPattern.answer];
     if (puzzle.shapePattern) return [...puzzle.shapePattern.sequence, puzzle.shapePattern.answer];
@@ -35,6 +39,7 @@ export default function WhyThisWorks({ puzzle }: { puzzle: Puzzle }) {
   const equations = makeEquationSteps(puzzle, terms, pattern, addsPreviousPair);
   const stageCount = puzzle.visualPattern ? (puzzle.visualPattern.rows ?? 3) : equations?.length ?? Math.max(1, differences.length);
   const visualCaption = puzzle.visualPattern ? visualRowCaption(puzzle, step) : null;
+  const traceTerms = !equations && !puzzle.visualPattern && !puzzle.shapePattern;
   const stepDelay = puzzle.visualPattern ? 2400 : equations?.some((equation) => equation.length > 36) ? 2200 : 1700;
   const stepAnnouncement = equations?.[step] ?? visualCaption ?? (puzzle.shapePattern
     ? `Shape ${terms[step]} changes to ${terms[step + 1] ?? terms[step]}. ${puzzle.rule}`
@@ -55,6 +60,44 @@ export default function WhyThisWorks({ puzzle }: { puzzle: Puzzle }) {
     return () => window.clearTimeout(timer);
   }, [playing, step, stageCount, stepDelay]);
 
+  useEffect(() => {
+    const container = termsRef.current;
+    if (!container || !traceTerms || step >= terms.length - 1) {
+      setTermTrace(null);
+      return;
+    }
+    const updateTrace = () => {
+      const nodes = container.querySelectorAll<HTMLElement>(':scope > span');
+      const from = nodes[step]?.getBoundingClientRect();
+      const to = nodes[step + 1]?.getBoundingClientRect();
+      const bounds = container.getBoundingClientRect();
+      if (!from || !to || !bounds.width || !bounds.height) {
+        setTermTrace(null);
+        return;
+      }
+      const x = (to.left + to.width / 2) - bounds.left;
+      const y = to.top - bounds.top;
+      const startX = (from.left + from.width / 2) - bounds.left;
+      const startY = from.top - bounds.top;
+      const lift = Math.min(startY, y) - 12;
+      setTermTrace({
+        width: bounds.width,
+        height: bounds.height,
+        path: 'M ' + startX + ' ' + startY + ' Q ' + ((startX + x) / 2) + ' ' + lift + ' ' + x + ' ' + y,
+        x,
+        y,
+      });
+    };
+    updateTrace();
+    window.addEventListener('resize', updateTrace);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateTrace);
+    observer?.observe(container);
+    return () => {
+      window.removeEventListener('resize', updateTrace);
+      observer?.disconnect();
+    };
+  }, [puzzle.id, step, terms.length, traceTerms]);
+
   return <section className={'why-works ' + (playing ? 'is-playing' : 'is-paused')} aria-label="Why this works">
     <div className="why-works-heading"><b>See the pattern in action</b><span>{playing ? 'Playing · step ' + (step + 1) + ' of ' + stageCount : 'Paused · step ' + (step + 1) + ' of ' + stageCount}</span></div>
     <>
@@ -64,7 +107,7 @@ export default function WhyThisWorks({ puzzle }: { puzzle: Puzzle }) {
         <SequenceDisplay puzzle={puzzle} revealed solved walkthroughStep={step} />
         <VisualAction puzzle={puzzle} rowIndex={step} />
       </> : puzzle.shapePattern ? <SequenceDisplay puzzle={puzzle} revealed solved walkthroughStep={step} /> : <div className="why-works-math" aria-live="polite">
-        <div className="why-works-terms">{terms.map((term, index) => <span className={step === index || step === index - 1 ? 'active' : ''} key={index}>{term}</span>)}</div>
+        <div className="why-works-terms" ref={termsRef}>{terms.map((term, index) => <span className={step === index || step === index - 1 ? 'active' : ''} key={index}>{term}</span>)}{termTrace && <svg className="why-works-trace" aria-hidden="true" viewBox={'0 0 ' + termTrace.width + ' ' + termTrace.height} preserveAspectRatio="none"><path key={step} className="why-works-trace-path" d={termTrace.path} pathLength="1"/><circle className="why-works-trace-end" cx={termTrace.x} cy={termTrace.y} r="3"/></svg>}</div>
         {operations.some(Boolean) && <div className="why-works-deltas">{operations.map((operation, index) => operation ? <span className={step === index ? 'active' : ''} key={index}>{operation}</span> : null)}</div>}
       </div>}
       <p className="why-works-rule">{visualCaption ?? puzzle.rule}</p>
