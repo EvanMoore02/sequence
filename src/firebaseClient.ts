@@ -31,6 +31,7 @@ export type FriendRoom = {
 };
 
 export async function currentPlayerId(): Promise<string> {
+  await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser.uid;
   return (await signInAnonymously(auth)).user.uid;
 }
