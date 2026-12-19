@@ -1,10 +1,18 @@
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, Flame, Lightbulb } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import type { Run, Stats } from './types';
 import DailyUnavailable from './DailyUnavailable';
 import { FriendInvite } from './FriendChallenge';
 import './HomeOnboarding.css';
 
 import './HomeDashboard.css';
+
+const samplePatterns = [
+  { terms: ['2', '4', '8', '16'], answer: '32', rule: 'Double each number.' },
+  { terms: ['5', '10', '15', '20'], answer: '25', rule: 'Add 5 each time.' },
+  { terms: ['1', '4', '9', '16'], answer: '25', rule: 'These are square numbers.' },
+  { terms: ['3', '6', '11', '18'], answer: '27', rule: 'The gaps grow by 2 each time.' },
+];
 
 type Props = {
   challengeNumber: number;
@@ -36,6 +44,10 @@ export default function HomeDashboard({
   onPreview,
 }: Props) {
   const complete = Boolean(run.completedAt);
+  const progress = Math.min(run.results.length, 5);
+  const sample = samplePatterns[(challengeNumber - 1) % samplePatterns.length];
+  const [sampleRevealed, setSampleRevealed] = useState(false);
+  const progressLabel = complete ? 'Daily challenge complete' : progress === 0 ? 'No puzzles completed yet' : progress + ' of 5 puzzles completed';
 
   return (
     <section className="home-screen fade">
@@ -44,6 +56,19 @@ export default function HomeDashboard({
         <label>DAILY REASONING PUZZLE</label>
         <h1>Find the pattern.<br /><i>Find what comes next.</i></h1>
         <p>A fresh set of five pattern puzzles each day, with hints when you need them.</p>
+        <div className="home-sample" aria-label="Daily sample pattern">
+          <div className="home-sample-heading"><span>A PATTERN TO TRY</span><span>Sample · no score</span></div>
+          <div className="home-sample-sequence" role="list" aria-label={'Sample sequence: ' + sample.terms.join(', ') + ', what comes next?'}>
+            {sample.terms.map((term, index) => <b key={term + index} className="home-sample-tile" role="listitem" style={{ '--tile-order': index } as CSSProperties & { '--tile-order': number }}>{term}</b>)}
+            <b className={'home-sample-tile home-sample-unknown' + (sampleRevealed ? ' revealed' : '')} role="listitem" aria-label={sampleRevealed ? 'Answer ' + sample.answer : 'Next number missing'}>{sampleRevealed ? sample.answer : '?'}</b>
+          </div>
+          <div className="home-sample-foot">
+            <span className="home-sample-answer" aria-live="polite">{sampleRevealed ? sample.rule : 'Can you spot what comes next?'}</span>
+            <button type="button" className="home-sample-reveal" onClick={() => setSampleRevealed(value => !value)} aria-label={sampleRevealed ? 'Hide sample answer' : 'Reveal sample answer'}>
+              {sampleRevealed ? 'Hide' : 'Reveal'} <Lightbulb size={13} />
+            </button>
+          </div>
+        </div>
       </div>
 
 
@@ -52,10 +77,13 @@ export default function HomeDashboard({
         <article className="home-daily-card">
           <div className="home-daily-heading">
             <div><label>TODAY’S CHALLENGE</label><h2>Daily Challenge <span>#{String(challengeNumber).padStart(3, '0')}</span></h2></div>
-            <span className={'home-status' + (complete ? ' complete' : '')}>{complete ? 'Complete' : 'Ready'}</span>
+            <span className={'home-status' + (complete ? ' complete' : run.startedAt ? ' in-progress' : '')}>{complete ? <><Check size={13} /> Complete</> : run.startedAt ? 'In progress' : 'Ready'}</span>
           </div>
-          <div className="home-progress-copy"><span>Your progress</span><b>{run.results.length}<small> / 5</small></b></div>
-          <div className="home-progress-track"><i style={{ width: run.results.length * 20 + '%' }} /></div>
+          <div className="home-progress-copy"><span>Your progress</span><b>{progress}<small> / 5</small></b></div>
+          <div className={'home-progress-track' + (complete ? ' complete' : '')} role="progressbar" aria-label="Daily Challenge progress" aria-valuemin={0} aria-valuemax={5} aria-valuenow={progress} aria-valuetext={progressLabel}>
+            {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < progress ? 'filled' : ''} />)}
+          </div>
+          {complete && <p className="home-complete-note" role="status"><Check size={14} /> Today’s five patterns, complete.</p>}
           <p className="home-rules-note">Hints reveal clues and lower the starting score: 100, 70, or 40 points. Extra tries cost 10 points; skipping earns 0 and can’t be undone.</p>
           <button className="primary" onClick={onStart}>{complete ? 'View results' : run.startedAt ? 'Continue challenge' : 'Play today’s challenge'}<ArrowRight size={17} /></button>
           <small className="home-save-note">Progress saves automatically · No time limit</small>
@@ -76,7 +104,10 @@ export default function HomeDashboard({
       </section>
 
       {showPreview && <button className="home-preview-link" onClick={onPreview}>Preview upcoming challenges <ArrowRight size={14} /></button>}
-      <p className="home-streak-note">{stats.currentStreak ? stats.currentStreak + ' day streak' : 'A fresh start is always one puzzle away.'}</p>
+      <div className={'home-streak-card' + (stats.currentStreak ? ' active' : '')}>
+        <span className="home-streak-icon"><Flame size={18} /></span>
+        <span><b>{stats.currentStreak ? stats.currentStreak + ' day streak' : 'Start a new streak'}</b><small>{stats.currentStreak ? 'You’ve been showing up for your daily puzzles.' : 'One puzzle a day is all it takes.'}</small></span>
+      </div>
     </section>
   );
 }
