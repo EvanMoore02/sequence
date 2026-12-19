@@ -11,6 +11,8 @@ import {
 import { getDatabase, onValue, push, ref, runTransaction, set, type DataSnapshot, type Unsubscribe } from 'firebase/database';
 import type { TimedFriendChallenge } from './engine/friendChallenge';
 import { createChallengeSeed } from './engine/friendChallenge';
+import type { Stats } from './types';
+import { mergeStats } from './appState';
 
 // Firebase's web config is public client configuration. Database access is controlled by database.rules.json.
 const app = initializeApp({
@@ -46,6 +48,21 @@ export async function currentPlayerId(): Promise<string> {
 
 export function watchAuthentication(onChange: (user: User | null) => void): () => void {
   return onAuthStateChanged(auth, onChange);
+}
+
+export async function syncPlayerStats(uid: string, stats: Stats): Promise<Stats> {
+  const result = await runTransaction(ref(db, 'userStats/' + uid), (current) => mergeStats(stats, current as Partial<Stats> | null), { applyLocally: false });
+  return mergeStats(stats, result.snapshot.val() as Partial<Stats> | null);
+}
+
+export async function savePlayerStats(uid: string, stats: Stats): Promise<void> {
+  await runTransaction(ref(db, 'userStats/' + uid), (current) => mergeStats(stats, current as Partial<Stats> | null), { applyLocally: false });
+}
+
+export function watchPlayerStats(uid: string, onChange: (stats: Stats) => void, onError: (error: Error) => void): Unsubscribe {
+  return onValue(ref(db, 'userStats/' + uid), (snapshot) => {
+    if (snapshot.exists()) onChange(snapshot.val() as Stats);
+  }, onError);
 }
 
 export async function connectGoogleAccount(): Promise<void> {

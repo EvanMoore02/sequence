@@ -65,6 +65,37 @@ export function normalizeStats(value?: Partial<Stats>): Stats {
   };
 }
 
+export function mergeStats(local: Stats, remote?: Partial<Stats> | null): Stats {
+  const current = normalizeStats(local);
+  const incoming = normalizeStats(remote ?? undefined);
+  const dailyHistory = new Map(current.dailyHistory.map((entry) => [entry.date, entry]));
+  for (const entry of incoming.dailyHistory) {
+    const existing = dailyHistory.get(entry.date);
+    if (!existing || entry.score > existing.score) dailyHistory.set(entry.date, entry);
+  }
+
+  const fastestValues = [current.fastestDailyTimeMs, incoming.fastestDailyTimeMs].filter((value): value is number => value !== null);
+  return {
+    currentStreak: Math.max(current.currentStreak, incoming.currentStreak),
+    longestStreak: Math.max(current.longestStreak, incoming.longestStreak),
+    totalGames: Math.max(current.totalGames, incoming.totalGames),
+    totalChallenges: Math.max(current.totalChallenges, incoming.totalChallenges),
+    totalPuzzlesSolved: Math.max(current.totalPuzzlesSolved, incoming.totalPuzzlesSolved),
+    totalAttempts: Math.max(current.totalAttempts, incoming.totalAttempts),
+    totalHintsUsed: Math.max(current.totalHintsUsed, incoming.totalHintsUsed),
+    bestDailyScore: Math.max(current.bestDailyScore, incoming.bestDailyScore),
+    totalDailyScore: Math.max(current.totalDailyScore, incoming.totalDailyScore),
+    scoredChallenges: Math.max(current.scoredChallenges, incoming.scoredChallenges),
+    totalFirstAttemptSolves: Math.max(current.totalFirstAttemptSolves, incoming.totalFirstAttemptSolves),
+    firstAttemptSamples: Math.max(current.firstAttemptSamples, incoming.firstAttemptSamples),
+    dailyTimeTotalMs: Math.max(current.dailyTimeTotalMs, incoming.dailyTimeTotalMs),
+    dailyTimeSamples: Math.max(current.dailyTimeSamples, incoming.dailyTimeSamples),
+    fastestDailyTimeMs: fastestValues.length ? Math.min(...fastestValues) : null,
+    dailyHistory: [...dailyHistory.values()].sort((left, right) => left.date.localeCompare(right.date)).slice(-30),
+    lastPlayedDate: [current.lastPlayedDate, incoming.lastPlayedDate].filter((value): value is string => value !== null).sort().at(-1) ?? null,
+  };
+}
+
 export function initialAppData(date: string, hasDailyPuzzles: boolean): SavedAppData {
   const saved = readSavedData();
   const keepRun = saved?.run.date === date &&
