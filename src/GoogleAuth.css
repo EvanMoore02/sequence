@@ -1,0 +1,242 @@
+.settings-page article.account-card {
+  margin-bottom: 14px;
+  padding: 23px 25px 20px;
+  border: 1px solid #dce6da;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #fff 0%, #f7faf5 100%);
+  box-shadow: 0 8px 24px #293b2c0a;
+}
+
+.account-card-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.account-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border: 1px solid #dce6da;
+  border-radius: 12px;
+  background: #eef4eb;
+  color: #527457;
+}
+
+.account-card-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-eyebrow {
+  color: #71836f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.account-card-heading h2 {
+  margin: 3px 0 4px;
+  color: #303b31;
+  font: 700 19px/1.25 Manrope, sans-serif;
+  letter-spacing: -.025em;
+}
+
+.account-card-heading p {
+  margin: 0;
+  color: #7d8579;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #eaf3e8;
+  color: #4c7650;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 19px 0 12px;
+  color: #92998f;
+  font-size: 10px;
+}
+
+.account-divider::before,
+.account-divider::after {
+  height: 1px;
+  flex: 1;
+  background: #e5ebe2;
+  content: '';
+}
+
+.google-auth-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.google-account-button {
+  display: flex;
+  min-width: 0;
+  min-height: 45px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid #dce3da;
+  border-radius: 9px;
+  background: #fff;
+  color: #394339;
+  font-size: 12px;
+  font-weight: 700;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+.google-account-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #bccdbb;
+  background: #fbfcfa;
+  box-shadow: 0 4px 10px #293b2c0d;
+}
+
+.google-mark {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border: 1px solid #e7e9e5;
+  border-radius: 50%;
+  background: #fff;
+  color: #4285f4;
+  font: 700 14px Arial, sans-serif;
+}
+
+.google-account-button.primary-auth-action:not(:disabled) {
+  border-color: #314637;
+  background: #314637;
+  color: #fff;
+  box-shadow: 0 3px 8px #263d2b1c;
+}
+
+.google-account-button.primary-auth-action:hover:not(:disabled) {
+  border-color: #405b48;
+  background: #405b48;
+}
+
+.account-message,
+.account-data-note {
+  margin: 12px 0 0;
+  color: #5e755f;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.account-data-note {
+  color: #858d81;
+}
+
+:root[data-theme='dark'] .account-card {
+  border-color: #3d4b3d;
+  background: linear-gradient(145deg, #242e25, #202720);
+}
+
+:root[data-theme='dark'] .account-avatar {
+  border-color: #465746;
+  background: #2b3a2c;
+  color: #c4d9be;
+}
+
+:root[data-theme='dark'] .account-card-heading h2 {
+  color: #edf1eb;
+}
+
+:root[data-theme='dark'] .account-card-heading p,
+:root[data-theme='dark'] .account-data-note {
+  color: #b5c0b1;
+}
+
+:root[data-theme='dark'] .account-eyebrow {
+  color: #b5c8ae;
+}
+
+:root[data-theme='dark'] .account-status {
+  background: #2b422f;
+  color: #c4e0c0;
+}
+
+:root[data-theme='dark'] .account-divider {
+  color: #aab5a7;
+}
+
+:root[data-theme='dark'] .account-divider::before,
+:root[data-theme='dark'] .account-divider::after {
+  background: #3c483c;
+}
+
+:root[data-theme='dark'] .google-account-button {
+  border-color: #4a574b;
+  background: #202720;
+  color: #edf1eb;
+}
+
+:root[data-theme='dark'] .google-account-button:hover:not(:disabled) {
+  border-color: #718671;
+  background: #29332a;
+}
+
+:root[data-theme='dark'] .google-account-button.primary-auth-action:not(:disabled) {
+  border-color: #668769;
+  background: #52785a;
+  color: #fff;
+}
+
+:root[data-theme='dark'] .google-account-button.primary-auth-action:hover:not(:disabled) {
+  border-color: #7d9d7c;
+  background: #638b68;
+}
+
+@media (max-width: 600px) {
+  .account-card {
+    padding: 20px 17px 17px;
+  }
+
+  .account-status {
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .account-card-heading {
+    gap: 10px;
+  }
+
+  .account-card-heading h2 {
+    font-size: 17px;
+  }
+
+  .account-status {
+    align-self: center;
+    margin-left: 0;
+  }
+
+  .google-auth-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

@@ -1,5 +1,13 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  getAuth,
+  linkWithPopup,
+  onAuthStateChanged,
+  signInAnonymously,
+  signInWithPopup,
+  type User,
+} from 'firebase/auth';
 import { getDatabase, onValue, push, ref, runTransaction, set, type DataSnapshot, type Unsubscribe } from 'firebase/database';
 import type { TimedFriendChallenge } from './engine/friendChallenge';
 import { createChallengeSeed } from './engine/friendChallenge';
@@ -34,6 +42,28 @@ export async function currentPlayerId(): Promise<string> {
   await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser.uid;
   return (await signInAnonymously(auth)).user.uid;
+}
+
+export function watchAuthentication(onChange: (user: User | null) => void): () => void {
+  return onAuthStateChanged(auth, onChange);
+}
+
+export async function connectGoogleAccount(): Promise<void> {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  const provider = new GoogleAuthProvider();
+  if (!user) {
+    await signInWithPopup(auth, provider);
+    return;
+  }
+  if (!user.isAnonymous) return;
+
+  await linkWithPopup(user, provider);
+}
+
+export async function signInToGoogleAccount(): Promise<void> {
+  await auth.authStateReady();
+  await signInWithPopup(auth, new GoogleAuthProvider());
 }
 
 export async function createFriendRoom(minutes: 1 | 3): Promise<string> {
