@@ -150,6 +150,95 @@
   color: #858d81;
 }
 
+.account-page {
+  width: min(calc(100% - 36px), 610px);
+  margin: 0 auto;
+}
+
+.account-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 22px 0 14px;
+  padding: 4px;
+  border: 1px solid #e3e9e0;
+  border-radius: 11px;
+  background: #f3f6f1;
+}
+
+.account-tabs button {
+  min-height: 39px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #697467;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.account-tabs button.selected {
+  background: #fff;
+  color: #314637;
+  box-shadow: 0 1px 4px #263d2b1c;
+}
+
+.account-google-button {
+  width: 100%;
+  min-height: 49px;
+  font-size: 13px;
+}
+
+.username-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.username-form > label {
+  color: #596458;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.username-input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.username-input-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #dce3da;
+  border-radius: 9px;
+  background: #fff;
+  color: #303b31;
+  font: inherit;
+}
+
+.username-input-row .primary {
+  flex: 0 0 auto;
+  min-height: 46px;
+}
+
+.username-form > small {
+  color: #858d81;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+:root[data-theme='dark'] .account-tabs {
+  border-color: #3d4b3d;
+  background: #202720;
+}
+
+:root[data-theme='dark'] .account-tabs button { color: #bdc7ba; }
+:root[data-theme='dark'] .account-tabs button.selected { background: #39473a; color: #f2f5ef; }
+:root[data-theme='dark'] .username-form > label { color: #d8e1d4; }
+:root[data-theme='dark'] .username-input-row input { border-color: #4a574b; background: #202720; color: #edf1eb; }
+:root[data-theme='dark'] .username-form > small { color: #b5c0b1; }
+
 :root[data-theme='dark'] .account-card {
   border-color: #3d4b3d;
   background: linear-gradient(145deg, #242e25, #202720);
@@ -239,4 +328,7 @@
     grid-template-columns: 1fr;
     gap: 8px;
   }
+
+  .username-input-row { flex-direction: column; }
+  .username-input-row .primary { width: 100%; }
 }

@@ -12,6 +12,26 @@
   gap: 7px;
 }
 
+.auth-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(24vw, 210px);
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  overflow: hidden;
+  color: #526b55;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-greeting small { color: #899487; font-size: 10px; font-weight: 550; }
+.auth-greeting:hover { background: #f2f5f0; }
+
 .auth-topbar-actions {
   margin-right: 3px;
 }
@@ -154,6 +174,10 @@ nav .signup-topbar:hover {
   background: #638b68;
 }
 
+:root[data-theme='dark'] .auth-greeting {
+  color: #d2dfce;
+}
+
 @media (max-width: 600px) {
   header .brand {
     flex: 0 0 auto;
@@ -174,6 +198,11 @@ nav .signup-topbar:hover {
 
   .auth-topbar-actions {
     margin: 0;
+  }
+
+  .auth-greeting {
+    max-width: min(34vw, 160px);
+    font-size: 11px;
   }
 
   nav .signin-topbar {
@@ -274,6 +303,10 @@ nav .signup-topbar:hover {
     border-color: #668769;
     background: #52785a;
     color: #fff;
+  }
+
+  :root[data-theme='dark'] .auth-greeting {
+    color: #d2dfce;
   }
 }
 

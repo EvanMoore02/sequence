@@ -8,7 +8,7 @@ import {
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import { getDatabase, onValue, push, ref, runTransaction, set, type DataSnapshot, type Unsubscribe } from 'firebase/database';
+import { getDatabase, get, onValue, push, ref, runTransaction, set, type DataSnapshot, type Unsubscribe } from 'firebase/database';
 import type { TimedFriendChallenge } from './engine/friendChallenge';
 import { createChallengeSeed } from './engine/friendChallenge';
 import type { Stats } from './types';
@@ -28,7 +28,8 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getDatabase(app);
 export type LobbyRole = 'host' | 'guest';
-export type LobbyResult = { uid: string; score: number; solved: number; finishedAt: number };
+export type PlayerProfile = { username: string };
+export type LobbyResult = { uid: string; username: string; score: number; solved: number; finishedAt: number };
 export type FriendRoom = {
   hostUid: string;
   guestUid: string;
@@ -48,6 +49,28 @@ export async function currentPlayerId(): Promise<string> {
 
 export function watchAuthentication(onChange: (user: User | null) => void): () => void {
   return onAuthStateChanged(auth, onChange);
+}
+
+export async function readPlayerProfile(uid: string): Promise<PlayerProfile | null> {
+  const snapshot = await get(ref(db, 'userProfiles/' + uid));
+  return snapshot.exists() ? snapshot.val() as PlayerProfile : null;
+}
+
+export async function getPlayerUsername(uid: string): Promise<string> {
+  const profile = await readPlayerProfile(uid);
+  if (profile?.username) return profile.username;
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (user?.uid === uid) return user.displayName?.trim() || user.email?.split('@')[0] || `Guest ${uid.slice(-4)}`;
+  return `Guest ${uid.slice(-4)}`;
+}
+
+export async function savePlayerProfile(uid: string, username: string): Promise<void> {
+  await set(ref(db, 'userProfiles/' + uid), { username });
+}
+
+export function watchPlayerProfile(uid: string, onChange: (profile: PlayerProfile | null) => void): Unsubscribe {
+  return onValue(ref(db, 'userProfiles/' + uid), snapshot => onChange(snapshot.exists() ? snapshot.val() as PlayerProfile : null));
 }
 
 export async function syncPlayerStats(uid: string, stats: Stats): Promise<Stats> {
@@ -142,9 +165,10 @@ export async function scheduleFriendRoomStart(lobbyId: string, offset: number): 
   await runTransaction(ref(db, roomPath + '/status'), current => current === 'waiting' ? 'starting' : current, { applyLocally: false });
 }
 
-export async function submitFriendRoomResult(lobbyId: string, role: LobbyRole, uid: string, score: number, solved: number): Promise<void> {
+export async function submitFriendRoomResult(lobbyId: string, role: LobbyRole, uid: string, username: string, score: number, solved: number): Promise<void> {
   await set(ref(db, 'friendRooms/' + lobbyId + '/results/' + role), {
     uid,
+    username,
     score: Math.max(0, Math.round(score)),
     solved: Math.max(0, Math.round(solved)),
     finishedAt: Date.now(),

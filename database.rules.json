@@ -6,6 +6,16 @@
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+    "userProfiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['username'])",
+        "username": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+        }
+      }
+    },
     "friendRooms": {
       "$roomId": {
         ".read": "auth != null && (data.child('hostUid').val() === auth.uid || data.child('guestUid').val() === auth.uid || data.child('guestUid').val() === '')",
@@ -38,16 +48,18 @@
         "results": {
           "host": {
             ".write": "auth != null && auth.uid === root.child('friendRooms').child($roomId).child('hostUid').val() && !data.exists() && newData.child('uid').val() === auth.uid",
-            ".validate": "newData.hasChildren(['uid', 'score', 'solved', 'finishedAt'])",
+            ".validate": "newData.hasChildren(['uid', 'username', 'score', 'solved', 'finishedAt'])",
             "uid": { ".validate": "newData.isString()" },
+            "username": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20" },
             "score": { ".validate": "newData.isNumber() && newData.val() >= 0" },
             "solved": { ".validate": "newData.isNumber() && newData.val() >= 0" },
             "finishedAt": { ".validate": "newData.isNumber()" }
           },
           "guest": {
             ".write": "auth != null && auth.uid === root.child('friendRooms').child($roomId).child('guestUid').val() && !data.exists() && newData.child('uid').val() === auth.uid",
-            ".validate": "newData.hasChildren(['uid', 'score', 'solved', 'finishedAt'])",
+            ".validate": "newData.hasChildren(['uid', 'username', 'score', 'solved', 'finishedAt'])",
             "uid": { ".validate": "newData.isString()" },
+            "username": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20" },
             "score": { ".validate": "newData.isNumber() && newData.val() >= 0" },
             "solved": { ".validate": "newData.isNumber() && newData.val() >= 0" },
             "finishedAt": { ".validate": "newData.isNumber()" }
