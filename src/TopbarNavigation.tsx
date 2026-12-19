@@ -16,7 +16,7 @@ export default function TopbarNavigation({ screen, onNavigate, onAccount, onHelp
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [username, setUsername] = useState('');
   const googleConnected = Boolean(authUser && !authUser.isAnonymous);
-  const greetingName = username || authUser?.displayName?.trim() || authUser?.email?.split('@')[0] || 'there';
+  const accountLabel = username || 'My account';
 
   useEffect(() => {
     let active = true;
@@ -50,7 +50,7 @@ export default function TopbarNavigation({ screen, onNavigate, onAccount, onHelp
 
   return <nav className="app-nav">
     {screen === 'home' && (googleConnected
-      ? <button className="auth-greeting" title={greetingName} onClick={() => onAccount('signup')}>Hi, {greetingName}<small>Account</small></button>
+      ? <button className="auth-greeting" title={accountLabel} onClick={() => onAccount('signup')}>{accountLabel}</button>
       : <div className="auth-topbar-actions">
         <button className="signin-topbar" onClick={() => onAccount('signin')}>Sign in</button>
         <button className="signup-topbar" onClick={() => onAccount('signup')}>Sign up</button>

@@ -29,6 +29,14 @@
   white-space: nowrap;
 }
 
+.app-nav button.auth-greeting {
+  width: auto;
+  min-width: 0;
+  height: 38px;
+  flex: 0 1 auto;
+  border-radius: 9px;
+}
+
 .auth-greeting small { color: #899487; font-size: 10px; font-weight: 550; }
 .auth-greeting:hover { background: #f2f5f0; }
 
