@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BarChart3, HelpCircle, Menu, Settings2, UserRound } from 'lucide-react';
 import type { User } from 'firebase/auth';
 
-type Screen = 'home' | 'game' | 'results' | 'practice' | 'endless' | 'friendLobby' | 'statistics' | 'settings' | 'account' | 'dailyPreview' | 'sample';
+type Screen = 'home' | 'game' | 'results' | 'practice' | 'endless' | 'friendLobby' | 'statistics' | 'settings' | 'account' | 'feedback' | 'dailyPreview' | 'sample';
 
 type Props = {
   screen: Screen;

@@ -11,7 +11,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { getDatabase, get, onValue, push, ref, runTransaction, set, ServerValue, type DataSnapshot, type Unsubscribe } from 'firebase/database';
+import { getDatabase, get, onValue, push, ref, runTransaction, set, serverTimestamp, type DataSnapshot, type Unsubscribe } from 'firebase/database';
 import type { TimedFriendChallenge } from './engine/friendChallenge';
 import { createChallengeSeed } from './engine/friendChallenge';
 import type { Stats } from './types';
@@ -89,7 +89,7 @@ export async function submitFeedback(category: string, message: string, email: s
     category,
     message: message.trim(),
     email: email.trim(),
-    createdAt: ServerValue.TIMESTAMP,
+    createdAt: serverTimestamp(),
   });
 }
 
