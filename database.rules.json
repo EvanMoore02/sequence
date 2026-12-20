@@ -16,6 +16,25 @@
         }
       }
     },
+    "feedback": {
+      ".read": false,
+      "$feedbackId": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['category', 'message', 'email', 'createdAt'])",
+        "category": {
+          ".validate": "newData.isString() && (newData.val() === 'Suggestion' || newData.val() === 'Problem' || newData.val() === 'Something I like' || newData.val() === 'Other')"
+        },
+        "message": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 5000"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 320"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        }
+      }
+    },
     "friendRooms": {
       "$roomId": {
         ".read": "auth != null && (data.child('hostUid').val() === auth.uid || data.child('guestUid').val() === auth.uid || data.child('guestUid').val() === '')",

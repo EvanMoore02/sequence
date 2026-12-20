@@ -2,13 +2,16 @@ import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
   getAuth,
+  inMemoryPersistence,
   linkWithPopup,
   onAuthStateChanged,
+  setPersistence,
   signInAnonymously,
   signInWithPopup,
+  signOut,
   type User,
 } from 'firebase/auth';
-import { getDatabase, get, onValue, push, ref, runTransaction, set, type DataSnapshot, type Unsubscribe } from 'firebase/database';
+import { getDatabase, get, onValue, push, ref, runTransaction, set, ServerValue, type DataSnapshot, type Unsubscribe } from 'firebase/database';
 import type { TimedFriendChallenge } from './engine/friendChallenge';
 import { createChallengeSeed } from './engine/friendChallenge';
 import type { Stats } from './types';
@@ -26,6 +29,9 @@ const app = initializeApp({
 });
 
 const auth = getAuth(app);
+// Require a fresh, user initiated Google sign-in each time the page is opened.
+// Anonymous identities are also kept only for the current page session.
+const authPersistenceReady = setPersistence(auth, inMemoryPersistence);
 const db = getDatabase(app);
 export type LobbyRole = 'host' | 'guest';
 export type PlayerProfile = { username: string };
@@ -42,13 +48,19 @@ export type FriendRoom = {
 };
 
 export async function currentPlayerId(): Promise<string> {
+  await authPersistenceReady;
   await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser.uid;
   return (await signInAnonymously(auth)).user.uid;
 }
 
 export function watchAuthentication(onChange: (user: User | null) => void): () => void {
-  return onAuthStateChanged(auth, onChange);
+  let unsubscribe: (() => void) | undefined;
+  let active = true;
+  void authPersistenceReady.then(() => {
+    if (active) unsubscribe = onAuthStateChanged(auth, onChange);
+  }).catch(() => {});
+  return () => { active = false; unsubscribe?.(); };
 }
 
 export async function readPlayerProfile(uid: string): Promise<PlayerProfile | null> {
@@ -67,6 +79,18 @@ export async function getPlayerUsername(uid: string): Promise<string> {
 
 export async function savePlayerProfile(uid: string, username: string): Promise<void> {
   await set(ref(db, 'userProfiles/' + uid), { username });
+}
+
+export async function submitFeedback(category: string, message: string, email: string): Promise<void> {
+  await currentPlayerId();
+  const feedbackRef = push(ref(db, 'feedback'));
+  if (!feedbackRef.key) throw new Error('Could not submit feedback. Please try again.');
+  await set(feedbackRef, {
+    category,
+    message: message.trim(),
+    email: email.trim(),
+    createdAt: ServerValue.TIMESTAMP,
+  });
 }
 
 export function watchPlayerProfile(uid: string, onChange: (profile: PlayerProfile | null) => void): Unsubscribe {
@@ -89,6 +113,7 @@ export function watchPlayerStats(uid: string, onChange: (stats: Stats) => void, 
 }
 
 export async function connectGoogleAccount(): Promise<void> {
+  await authPersistenceReady;
   await auth.authStateReady();
   const user = auth.currentUser;
   const provider = new GoogleAuthProvider();
@@ -102,8 +127,14 @@ export async function connectGoogleAccount(): Promise<void> {
 }
 
 export async function signInToGoogleAccount(): Promise<void> {
+  await authPersistenceReady;
   await auth.authStateReady();
   await signInWithPopup(auth, new GoogleAuthProvider());
+}
+
+export async function signOutOfAccount(): Promise<void> {
+  await authPersistenceReady;
+  await signOut(auth);
 }
 
 export async function createFriendRoom(minutes: 1 | 3): Promise<string> {

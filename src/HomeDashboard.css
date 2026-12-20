@@ -96,4 +96,7 @@
 @media(max-width:760px){.home-sample{margin-top:19px}.home-streak-card{margin-top:13px}}
 @media(max-width:500px){.home-sample{padding:12px 12px 10px}.home-sample-sequence{gap:5px}.home-sample-tile{height:44px;font-size:16px}.home-sample-answer{font-size:9px}}
 :root[data-motion=reduce] .home-sample-tile,:root[data-motion=reduce] .home-complete-note,:root[data-motion=reduce] .home-progress-track i.filled{animation:none!important}
+.friend-invite-options button{display:flex;height:auto;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 8px}
+.friend-invite-options button strong{font-size:11px}
+.friend-invite-options button small{font-size:9px}
 @media(prefers-reduced-motion:reduce){:root:not([data-motion=full]) .home-sample-tile,:root:not([data-motion=full]) .home-complete-note,:root:not([data-motion=full]) .home-progress-track i.filled{animation:none!important}}

@@ -84,15 +84,29 @@ export default function AccountPage({ onBack, initialMode = 'signup' }: { onBack
     }
   }
 
+  async function signOut() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const { signOutOfAccount } = await import('./firebaseClient');
+      await signOutOfAccount();
+      setMessage('You are signed out. Sign in again whenever you want to sync your progress.');
+    } catch (error) {
+      setMessage(accountErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const signedIn = Boolean(authUser && !authUser.isAnonymous);
 
   return <section className="account-page settings-page fade">
     <button className="back" onClick={onBack}><ArrowLeft size={16}/> Home</button>
-    <div className="settings-hero"><span className="eyebrow">YOUR SEQUENCE ID</span><h1>{signedIn ? 'Your account' : 'Join the challenge'}</h1><p>{signedIn ? 'Set the name your friends will see when you play.' : 'Save your progress and bring your name to every challenge.'}</p></div>
+    <div className="settings-hero"><span className="eyebrow">YOUR SEQUENCE PROFILE</span><h1>{signedIn ? 'Your account' : 'Play your way.'}</h1><p>{signedIn ? 'Set the name your friends will see when you play.' : 'No account needed. Jump straight into the puzzles, or sign in to keep your progress wherever you play.'}</p></div>
     <article className="account-card">
       <div className="account-card-heading">
         <span className="account-avatar"><UserRound size={19}/></span>
-        <div><span className="account-eyebrow">{signedIn ? 'GOOGLE ACCOUNT CONNECTED' : 'ACCOUNT ACCESS'}</span><h2>{signedIn ? 'Welcome to SEQUENCE' : mode === 'signup' ? 'Create your account' : 'Welcome back'}</h2><p>{signedIn ? authUser?.email : 'Continue securely with your Google account.'}</p></div>
+        <div><span className="account-eyebrow">{signedIn ? 'GOOGLE ACCOUNT CONNECTED' : 'OPTIONAL ACCOUNT'}</span><h2>{signedIn ? 'Welcome to SEQUENCE' : mode === 'signup' ? 'Keep your progress.' : 'Welcome back.'}</h2><p>{signedIn ? authUser?.email : 'Connect with Google to sync your stats across devices and choose a name for playing with friends.'}</p></div>
         {signedIn && <span className="account-status"><Check size={13}/> Connected</span>}
       </div>
       {!signedIn ? <>
@@ -101,15 +115,17 @@ export default function AccountPage({ onBack, initialMode = 'signup' }: { onBack
           <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'selected' : ''} onClick={() => { setMode('signin'); setMessage(''); }}>Sign in</button>
         </div>
         <button className="google-account-button primary-auth-action account-google-button" type="button" onClick={authenticate} disabled={busy}>
-          <span className="google-mark" aria-hidden="true">G</span>{busy ? 'Connecting…' : `Continue with Google`}
+          <span className="google-mark" aria-hidden="true">G</span>{busy ? 'Connecting…' : mode === 'signup' ? 'Sign up with Google' : 'Sign in with Google'}
         </button>
-        <p className="account-data-note">Your daily statistics sync with this Google account. Your current guest friend rooms stay with the guest profile.</p>
+        <p className="account-data-note">Rather play without an account? No problem. Your progress will stay on this device.</p>
       </> : <form className="username-form" onSubmit={saveUsername}>
         <label htmlFor="sequence-username">Username</label>
         <div className="username-input-row"><input id="sequence-username" name="username" autoComplete="nickname" maxLength={20} value={username} onChange={event => setUsername(event.target.value)} placeholder="Choose a username"/><button className="primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save username'}</button></div>
         <small>3–20 characters. This name appears in your friend challenge results.</small>
       </form>}
+      {signedIn && <button className="account-signout" type="button" onClick={signOut} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>}
       {message && <p className="account-message" role="status">{message}</p>}
     </article>
+    {!signedIn && <div className="account-guest"><strong>Just want to play?</strong><button type="button" onClick={onBack}>Continue as guest →</button></div>}
   </section>;
 }

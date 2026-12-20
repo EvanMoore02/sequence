@@ -55,7 +55,7 @@ export default function HomeDashboard({
       <div className="home-hero">
         <label>DAILY REASONING PUZZLE</label>
         <h1>Find the pattern.<br /><i>Find what comes next.</i></h1>
-        <p>A fresh set of five pattern puzzles each day, with hints when you need them.</p>
+        <p>Five new pattern puzzles every day. Find the rule, solve the sequence, and see how far you can go.</p>
         <div className="home-sample" aria-label="Daily sample pattern">
           <div className="home-sample-heading"><span>A PATTERN TO TRY</span><span>Sample · no score</span></div>
           <div className="home-sample-sequence" role="list" aria-label={'Sample sequence: ' + sample.terms.join(', ') + ', what comes next?'}>
@@ -76,17 +76,17 @@ export default function HomeDashboard({
       {available ? (
         <article className="home-daily-card">
           <div className="home-daily-heading">
-            <div><label>TODAY’S CHALLENGE</label><h2>Daily Challenge <span>#{String(challengeNumber).padStart(3, '0')}</span></h2></div>
-            <span className={'home-status' + (complete ? ' complete' : run.startedAt ? ' in-progress' : '')}>{complete ? <><Check size={13} /> Complete</> : run.startedAt ? 'In progress' : 'Ready'}</span>
+            <div><label>TODAY’S PUZZLES</label><h2>Daily Challenge <span>#{String(challengeNumber).padStart(3, '0')}</span></h2></div>
+            <span className={'home-status' + (complete ? ' complete' : run.startedAt ? ' in-progress' : '')}>{complete ? <><Check size={13} /> Complete</> : run.startedAt ? 'In progress' : 'Ready to play'}</span>
           </div>
           <div className="home-progress-copy"><span>Your progress</span><b>{progress}<small> / 5</small></b></div>
           <div className={'home-progress-track' + (complete ? ' complete' : '')} role="progressbar" aria-label="Daily Challenge progress" aria-valuemin={0} aria-valuemax={5} aria-valuenow={progress} aria-valuetext={progressLabel}>
             {Array.from({ length: 5 }, (_, index) => <i key={index} className={index < progress ? 'filled' : ''} />)}
           </div>
           {complete && <p className="home-complete-note" role="status"><Check size={14} /> Today’s five patterns, complete.</p>}
-          <p className="home-rules-note">Hints reveal clues and lower the starting score: 100, 70, or 40 points. Extra tries cost 10 points; skipping earns 0 and can’t be undone.</p>
+          <p className="home-rules-note">Hints reduce your starting score. Extra attempts cost 10 points, and skipped puzzles earn 0 points.</p>
           <button className="primary" onClick={onStart}>{complete ? 'View results' : run.startedAt ? 'Continue challenge' : 'Play today’s challenge'}<ArrowRight size={17} /></button>
-          <small className="home-save-note">Progress saves automatically · No time limit</small>
+          <small className="home-save-note">No time limit. Your progress saves automatically.</small>
           <FriendInvite onCreated={onFriendRoomCreated} />
         </article>
       ) : <DailyUnavailable onResults={complete ? onResults : undefined} />}
@@ -95,10 +95,10 @@ export default function HomeDashboard({
         <div className="home-modes-heading"><label>MORE WAYS TO PLAY</label><span>Choose your pace</span></div>
         <div className="home-mode-grid">
           <button className="home-mode-card" onClick={onPractice}>
-            <span><b>Practice</b><small>Explore patterns at your own pace.</small></span><ArrowRight size={17} />
+            <span><b>Practice</b><small>Learn new patterns and sharpen your skills at your own pace.</small></span><ArrowRight size={17} />
           </button>
           <button className="home-mode-card" onClick={onEndless}>
-            <span><b>Endless</b><small>Play Survival without a timer or race the 3-minute clock.</small></span><ArrowRight size={17} />
+            <span><b>Endless</b><small>How long can you last? Keep solving puzzles and beat your personal best.</small></span><ArrowRight size={17} />
           </button>
         </div>
       </section>
@@ -106,7 +106,7 @@ export default function HomeDashboard({
       {showPreview && <button className="home-preview-link" onClick={onPreview}>Preview upcoming challenges <ArrowRight size={14} /></button>}
       <div className={'home-streak-card' + (stats.currentStreak ? ' active' : '')}>
         <span className="home-streak-icon"><Flame size={18} /></span>
-        <span><b>{stats.currentStreak ? stats.currentStreak + ' day streak' : 'Start a new streak'}</b><small>{stats.currentStreak ? 'You’ve been showing up for your daily puzzles.' : 'One puzzle a day is all it takes.'}</small></span>
+        <span><b>{stats.currentStreak ? stats.currentStreak + '-day streak' : 'Start a new streak'}</b><small>{stats.currentStreak ? 'One day down. Keep the streak going!' : 'One puzzle a day is all it takes.'}</small></span>
       </div>
     </section>
   );

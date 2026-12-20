@@ -150,10 +150,53 @@
   color: #858d81;
 }
 
+.account-signout {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #dce3da;
+  border-radius: 8px;
+  background: transparent;
+  color: #596657;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.account-signout:hover:not(:disabled) {
+  border-color: #bccdbb;
+  background: #f7f9f5;
+}
+
+.account-signout:disabled {
+  opacity: .6;
+}
+
 .account-page {
-  width: min(calc(100% - 36px), 610px);
+  width: min(calc(100% - 36px), 864px);
   margin: 0 auto;
 }
+
+.account-guest {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 0 20px;
+  color: #394339;
+  font-size: 13px;
+}
+
+.account-guest button {
+  border: 0;
+  background: transparent;
+  color: #617b63;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-guest button:hover { color: #314637; text-decoration: underline; }
+
+.account-page > .settings-hero { text-align: center; }
+.account-page > .settings-hero h1 { margin-bottom: 8px; }
+.account-page > .settings-hero p { max-width: 740px; margin-right: auto; margin-left: auto; }
 
 .account-tabs {
   display: grid;
@@ -235,6 +278,9 @@
   border-color: #3d4b3d;
   background: #202720;
 }
+
+:root[data-theme='dark'] .account-guest { color: #edf1eb; }
+:root[data-theme='dark'] .account-guest button { color: #b5c8ae; }
 
 :root[data-theme='dark'] .account-tabs button { color: #bdc7ba; }
 :root[data-theme='dark'] .account-tabs button.selected { background: #39473a; color: #f2f5ef; }

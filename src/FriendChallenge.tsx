@@ -16,8 +16,8 @@ export function FriendInvite({ onCreated }: { onCreated: (lobbyId: string) => vo
     finally { setBusy(false); }
   }
   return <div className="friend-invite">
-    <b>Challenge a friend</b><small>Choose a clock. You’ll wait here until your friend joins.</small>
-    <div className="friend-invite-options"><button type="button" disabled={busy} onClick={() => create(1)}>{busy ? 'Creating…' : '1 minute'}</button><button type="button" disabled={busy} onClick={() => create(3)}>{busy ? 'Creating…' : '3 minutes'}</button></div>
+    <b>Challenge a friend</b><small>Test your pattern-solving skills against a friend. Choose a time limit and invite them to play.</small>
+    <div className="friend-invite-options"><button type="button" disabled={busy} onClick={() => create(1)}><strong>{busy ? 'Creating…' : '1 Minute'}</strong><small>Quick challenge</small></button><button type="button" disabled={busy} onClick={() => create(3)}><strong>{busy ? 'Creating…' : '3 Minutes'}</strong><small>Extended challenge</small></button></div>
     {status && <span role="alert">{status}</span>}
   </div>;
 }
