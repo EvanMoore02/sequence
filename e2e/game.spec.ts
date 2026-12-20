@@ -79,7 +79,7 @@ async function submitDailyAnswer(page: Page, numericAnswers?: number[]) {
   } else {
     await page.getByLabel('Your answer').fill(current.letterAnswer ?? (numericAnswers ?? current.answers).join(', '));
   }
-  await page.getByRole('button', { name: /submit answer/i }).click();
+  await page.getByRole('button', { name: /submit (answer|selected figure)/i }).click();
 }
 
 test('first visit shows the guide and Help can reopen it', async ({ page }) => {
