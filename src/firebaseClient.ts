@@ -141,6 +141,8 @@ export async function createFriendRoom(minutes: 1 | 3): Promise<string> {
   const uid = await currentPlayerId();
   const lobbyRef = push(ref(db, 'friendRooms'));
   if (!lobbyRef.key) throw new Error('Could not create a challenge room.');
+  const lock = await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === null ? lobbyRef.key : current, { applyLocally: false });
+  if (!lock.committed || lock.snapshot.val() !== lobbyRef.key) throw new Error('Finish your current friend challenge before starting another.');
   const room: FriendRoom = {
     hostUid: uid,
     guestUid: '',
@@ -150,7 +152,11 @@ export async function createFriendRoom(minutes: 1 | 3): Promise<string> {
     startedAt: 0,
     createdAt: Date.now(),
   };
-  await set(lobbyRef, room);
+  try { await set(lobbyRef, room); }
+  catch (error) {
+    await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === lobbyRef.key ? null : current, { applyLocally: false });
+    throw error;
+  }
   return lobbyRef.key;
 }
 
@@ -178,12 +184,16 @@ export async function getServerOffset(): Promise<number> {
 }
 
 export async function claimFriendRoom(lobbyId: string, uid: string): Promise<boolean> {
+  const lock = await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === null || current === lobbyId ? lobbyId : current, { applyLocally: false });
+  if (!lock.committed || lock.snapshot.val() !== lobbyId) throw new Error('Finish your current friend challenge before joining another.');
   const claim = await runTransaction(ref(db, 'friendRooms/' + lobbyId + '/guestUid'), current => {
     if (current === uid) return current;
     if (current === '') return uid;
     return;
   }, { applyLocally: false });
-  return claim.committed && claim.snapshot.val() === uid;
+  const joined = claim.committed && claim.snapshot.val() === uid;
+  if (!joined) await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === lobbyId ? null : current, { applyLocally: false });
+  return joined;
 }
 
 export async function scheduleFriendRoomStart(lobbyId: string, offset: number): Promise<void> {
@@ -204,6 +214,11 @@ export async function submitFriendRoomResult(lobbyId: string, role: LobbyRole, u
     solved: Math.max(0, Math.round(solved)),
     finishedAt: Date.now(),
   });
+  await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === lobbyId ? null : current, { applyLocally: false });
+}
+
+export async function releaseFriendChallenge(lobbyId: string, uid: string): Promise<void> {
+  await runTransaction(ref(db, 'activeFriendChallenges/' + uid), current => current === lobbyId ? null : current, { applyLocally: false });
 }
 
 export function roomChallenge(room: FriendRoom, lobbyId: string, role: LobbyRole, serverOffset: number): TimedFriendChallenge {

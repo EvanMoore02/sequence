@@ -142,13 +142,20 @@ export default function FriendChallengeSession({ lobbyId, onExit }: { lobbyId: s
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Your score could not be saved.'); }
   };
 
-  if (phase === 'error') return <section className="friend-room fade"><button className="back" onClick={onExit}><ArrowLeft size={16}/> Home</button><article className="friend-room-card"><label>FRIEND CHALLENGE</label><h1>Couldn’t open this room</h1><p role="alert" className="friend-room-error">{error}</p><button className="primary" onClick={onExit}>Back home</button></article></section>;
-  if (phase === 'playing' && challenge) return <Endless onExit={onExit} friendChallenge={challenge} onFriendFinished={onFinished}/>;
+  async function exitSession() {
+    if (playerId && phase !== 'finished' && phase !== 'complete') {
+      try { const { releaseFriendChallenge } = await import('./firebaseClient'); await releaseFriendChallenge(lobbyId, playerId); } catch { /* The player can still leave if the service is unavailable. */ }
+    }
+    onExit();
+  }
+
+  if (phase === 'error') return <section className="friend-room fade"><button className="back" onClick={exitSession}><ArrowLeft size={16}/> Home</button><article className="friend-room-card"><label>FRIEND CHALLENGE</label><h1>Couldn’t open this room</h1><p role="alert" className="friend-room-error">{error}</p><button className="primary" onClick={exitSession}>Back home</button></article></section>;
+  if (phase === 'playing' && challenge) return <Endless onExit={exitSession} friendChallenge={challenge} onFriendFinished={onFinished}/>;
   if (phase === 'finished' || phase === 'complete') {
     const own = role ? room?.results?.[role] : undefined;
     const opponent = role ? room?.results?.[role === 'host' ? 'guest' : 'host'] : undefined;
     return <section className="friend-room fade"><article className="friend-room-card friend-room-results"><div className="friend-room-icon"><Check size={22}/></div><label>CHALLENGE COMPLETE</label><h1>{phase === 'complete' ? 'Score showdown' : 'Run finished'}</h1><p>Your score is in. {opponent ? 'Your friend has finished too.' : 'We’ll show the result here as soon as your friend finishes.'}</p>{own && <div className="friend-result-score"><span>{own.username || 'You'}</span><strong>{own.score}</strong><small>{own.solved} solved</small></div>}{phase === 'complete' && own && opponent && <FriendScoreCompare ownScore={own.score} friendScore={opponent.score} ownSolved={own.solved} friendSolved={opponent.solved} ownName={own.username || 'You'} friendName={opponent.username || 'Your friend'}/>}<button className="endless-change-mode" onClick={onExit}>Back home</button></article></section>;
   }
   if (!room) return <section className="friend-room"><article className="friend-room-card"><LoaderCircle size={24}/><p>Connecting to your friend…</p></article></section>;
-  return <WaitingRoom lobbyId={lobbyId} room={room} role={role ?? (room.hostUid === playerId ? 'host' : 'guest')} onBack={onExit}/>;
+  return <WaitingRoom lobbyId={lobbyId} room={room} role={role ?? (room.hostUid === playerId ? 'host' : 'guest')} onBack={exitSession}/>;
 }
