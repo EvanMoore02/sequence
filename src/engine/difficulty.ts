@@ -108,8 +108,8 @@ export function rateDifficulty(sequence: number[], answer: number, pattern: Answ
   // Fewer visible examples provide less evidence for the intended rule.
   if (sequence.length === 4) score += 1;
 
-  if (pattern.type === 'geometric' && pattern.factor >= 3) score += 1;
-  if (pattern.type === 'power' && pattern.exponent === 3) score += 1;
+  if (pattern.type === 'geometric' && pattern.factor >= 3) score += 2;
+  if (pattern.type === 'power' && pattern.exponent === 3) score += 3;
   if (pattern.type === 'alternating') score += 1;
   if (pattern.type === 'multiply-adjust') {
     if (pattern.factor >= 3) score += 1;

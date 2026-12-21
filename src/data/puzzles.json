@@ -362,7 +362,7 @@
     {
       "id": "factorial-2",
       "category": "Recursive",
-      "difficulty": "Expert",
+      "difficulty": "Hard",
       "sequence": [
         2,
         6,
@@ -385,7 +385,7 @@
     {
       "id": "growing-gaps-50",
       "category": "Differences",
-      "difficulty": "Expert",
+      "difficulty": "Hard",
       "sequence": [
         50,
         55,

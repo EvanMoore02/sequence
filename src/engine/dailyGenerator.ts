@@ -172,6 +172,33 @@ function makePools(legacy = false): Pools {
     add(legacy ? asLegacyPuzzle(candidate) : candidate);
   }
 
+  if (!legacy) {
+    const expertRuleTypes = new Set(
+      [...collected.Expert.values()]
+        .filter((puzzle) => !isShapePuzzle(puzzle) && !puzzle.letterPattern)
+        .map((puzzle) => puzzle.pattern.type),
+    );
+    for (const ruleType of expertRuleTypes) {
+      const candidateCount = () => [...collected.Expert.values()].filter(
+        (puzzle) => !isShapePuzzle(puzzle) && puzzle.pattern.type === ruleType,
+      ).length;
+      const matchingTemplates = templates.filter((template) => {
+        const sample = template.generate(randomFromSeed(hash('rule-sample:' + template.id)));
+        return sample.pattern.type === ruleType;
+      });
+      for (let attempt = 0; candidateCount() < cooldownDays + 1 && attempt < 4096; attempt += 1) {
+        const template = matchingTemplates[attempt % matchingTemplates.length];
+        const candidate = template.generate(
+          randomFromSeed(hash('rule-reserve:' + ruleType + ':' + attempt + ':' + template.id)),
+        );
+        if (candidate.difficulty !== 'Expert' || candidate.pattern.type !== ruleType) continue;
+        if (![...candidate.sequence, candidate.answer].every(Number.isSafeInteger)) continue;
+        if (![...candidate.sequence, candidate.answer].every((value) => Math.abs(value) <= 1_000_000)) continue;
+        add(candidate);
+      }
+    }
+  }
+
   return Object.fromEntries(levels.map((level) => [
     level,
     [...collected[level].values()].sort((left, right) => left.id.localeCompare(right.id)),
@@ -291,98 +318,95 @@ function selectDiverseLineup(dayOffset: number, available: Pools, history: Daily
     ? letterSlotCycle[positiveModulo(Math.floor(daysSinceCutover / 3), letterSlotCycle.length)]
     : -1;
   const previousRuleTypes = new Set(previous.filter((puzzle) => !isShapePuzzle(puzzle) && !puzzle.letterPattern).map((puzzle) => puzzle.pattern.type));
-  const selected: DailyPuzzle[] = [];
+  const selected: (DailyPuzzle | undefined)[] = Array(lineupOrder.length);
   const usedFamilies = new Set<string>();
-  const usedCategoryCounts = new Map<string, number>();
+  const usedCategories = new Set<string>();
+  const usedVarieties = new Set<string>();
   const usedSignatures = new Set(blockedSignatures);
-  let searchNodes = 0;
-  const maxSearchNodes = 800;
+  const maxSearchNodes = 20_000;
 
-  function search(slot: number, visualCount: number, letterCount: number): boolean {
-    searchNodes += 1;
-    if (searchNodes > maxSearchNodes) return false;
-    if (slot === lineupOrder.length) return visualCount === 1 && letterCount === (requireLetter ? 1 : 0);
-    const pool = available[lineupOrder[slot]];
-    const grouped = groupedByFamily(pool);
-    const familyKeys = [...grouped.keys()].filter((family) => !usedFamilies.has(family)).sort((left, right) =>
-      (recentFamilyCounts.get(left) ?? 0) - (recentFamilyCounts.get(right) ?? 0)
-      || hash(dayOffset + ':' + slot + ':' + left) - hash(dayOffset + ':' + slot + ':' + right)
-      || left.localeCompare(right));
+  const passes = [
+    { allowPreviousRuleRepeat: false, allowCategoryRepeat: false, allowVarietyRepeat: false },
+    { allowPreviousRuleRepeat: false, allowCategoryRepeat: true, allowVarietyRepeat: false },
+    { allowPreviousRuleRepeat: false, allowCategoryRepeat: true, allowVarietyRepeat: true },
+    { allowPreviousRuleRepeat: true, allowCategoryRepeat: false, allowVarietyRepeat: false },
+    { allowPreviousRuleRepeat: true, allowCategoryRepeat: true, allowVarietyRepeat: false },
+    { allowPreviousRuleRepeat: true, allowCategoryRepeat: true, allowVarietyRepeat: true },
+  ];
 
-    for (const family of familyKeys) {
-      const candidates = grouped.get(family)!
-        .filter((candidate) => {
+  for (const pass of passes) {
+    let searchNodes = 0;
+
+    function choicesForSlot(slot: number): Array<{ family: string; candidates: DailyPuzzle[] }> {
+      const grouped = groupedByFamily(available[lineupOrder[slot]]);
+      const choices: Array<{ family: string; candidates: DailyPuzzle[] }> = [];
+      for (const [family, familyPuzzles] of grouped) {
+        if (usedFamilies.has(family)) continue;
+        const candidates = familyPuzzles.filter((candidate) => {
           const visual = isShapePuzzle(candidate);
           const letter = Boolean(candidate.letterPattern);
           return !usedSignatures.has(signature(candidate))
             && (visual === (slot === targetVisualSlot))
             && (letter === (slot === targetLetterSlot))
-            && (visual || letter || !previousRuleTypes.has(candidate.pattern.type));
+            && (pass.allowPreviousRuleRepeat || visual || letter || !previousRuleTypes.has(candidate.pattern.type))
+            && (pass.allowCategoryRepeat || !usedCategories.has(candidate.category))
+            && (pass.allowVarietyRepeat || !usedVarieties.has(varietyKey(candidate)));
         });
-      const variantStart = candidates.length ? positiveModulo(hash(dayOffset + ':' + slot + ':' + family), candidates.length) : 0;
-
-      for (let categoryPass = 0; categoryPass < 2; categoryPass += 1) for (let step = 0; step < candidates.length; step += 1) {
-        const candidate = candidates[(variantStart + step) % candidates.length];
-        if (categoryPass === 0 && usedCategoryCounts.has(candidate.category)) continue;
-        const visual = isShapePuzzle(candidate);
-        const letter = Boolean(candidate.letterPattern);
-        const puzzleSignature = signature(candidate);
-        selected.push(candidate);
-        usedFamilies.add(family);
-        usedCategoryCounts.set(candidate.category, (usedCategoryCounts.get(candidate.category) ?? 0) + 1);
-        usedSignatures.add(puzzleSignature);
-        if (search(slot + 1, visualCount + Number(visual), letterCount + Number(letter))) return true;
-        selected.pop();
-        usedFamilies.delete(family);
-        const categoryCount = usedCategoryCounts.get(candidate.category)! - 1;
-        if (categoryCount === 0) usedCategoryCounts.delete(candidate.category);
-        else usedCategoryCounts.set(candidate.category, categoryCount);
-        usedSignatures.delete(puzzleSignature);
+        if (candidates.length === 0) continue;
+        const variantStart = positiveModulo(hash(dayOffset + ':' + slot + ':' + family), candidates.length);
+        choices.push({
+          family,
+          candidates: [...candidates.slice(variantStart), ...candidates.slice(0, variantStart)],
+        });
       }
+      choices.sort((left, right) =>
+        (recentFamilyCounts.get(left.family) ?? 0) - (recentFamilyCounts.get(right.family) ?? 0)
+        || hash(dayOffset + ':' + slot + ':' + left.family) - hash(dayOffset + ':' + slot + ':' + right.family)
+        || left.family.localeCompare(right.family));
+      return choices;
     }
-    return false;
-  }
 
-  if (!search(0, 0, 0)) {
-    // Keep the fallback family-aware. It relaxes category and previous-day
-    // rule preferences before allowing family repeats.
-    for (const allowCategoryRepeat of [false, true]) for (const allowPreviousRuleRepeat of [false, true]) {
-      const fallback: DailyPuzzle[] = [];
-      const fallbackFamilies = new Set<string>();
-      const fallbackCategories = new Set<string>();
-      const fallbackSignatures = new Set(blockedSignatures);
-      let failed = false;
-      for (let slot = 0; slot < lineupOrder.length; slot += 1) {
-        const groups = groupedByFamily(available[lineupOrder[slot]]);
-        const families = [...groups.keys()].filter(family => !fallbackFamilies.has(family)).sort((left, right) =>
-          (recentFamilyCounts.get(left) ?? 0) - (recentFamilyCounts.get(right) ?? 0)
-          || hash(dayOffset + ':fallback:' + slot + ':' + left) - hash(dayOffset + ':fallback:' + slot + ':' + right));
-        let chosen: DailyPuzzle | undefined;
-        for (const family of families) {
-          const candidates = groups.get(family)!.filter(candidate =>
-            !fallbackSignatures.has(signature(candidate))
-            && isShapePuzzle(candidate) === (slot === targetVisualSlot)
-            && Boolean(candidate.letterPattern) === (slot === targetLetterSlot)
-            && (allowPreviousRuleRepeat || isShapePuzzle(candidate) || candidate.letterPattern || !previousRuleTypes.has(candidate.pattern.type))
-            && (allowCategoryRepeat || !fallbackCategories.has(candidate.category)));
-          if (candidates.length) {
-            chosen = candidates[positiveModulo(hash(dayOffset + ':fallback-variant:' + slot + ':' + family), candidates.length)];
-            break;
-          }
+    function search(remainingSlots: number[]): boolean {
+      searchNodes += 1;
+      if (searchNodes > maxSearchNodes) return false;
+      if (remainingSlots.length === 0) return true;
+
+      let slot = remainingSlots[0];
+      let slotChoices = choicesForSlot(slot);
+      for (const candidateSlot of remainingSlots.slice(1)) {
+        const candidateChoices = choicesForSlot(candidateSlot);
+        if (candidateChoices.length < slotChoices.length) {
+          slot = candidateSlot;
+          slotChoices = candidateChoices;
         }
-        if (!chosen) { failed = true; break; }
-        fallback.push(chosen);
-        fallbackFamilies.add(patternFamilyKey(chosen));
-        fallbackCategories.add(chosen.category);
-        fallbackSignatures.add(signature(chosen));
       }
-      if (!failed) return fallback;
+      if (slotChoices.length === 0) return false;
+
+      const nextSlots = remainingSlots.filter((candidateSlot) => candidateSlot !== slot);
+      for (const { family, candidates } of slotChoices) {
+        for (const candidate of candidates) {
+          const puzzleSignature = signature(candidate);
+          const variety = varietyKey(candidate);
+          selected[slot] = candidate;
+          usedFamilies.add(family);
+          usedCategories.add(candidate.category);
+          usedVarieties.add(variety);
+          usedSignatures.add(puzzleSignature);
+          if (search(nextSlots)) return true;
+          selected[slot] = undefined;
+          usedFamilies.delete(family);
+          usedCategories.delete(candidate.category);
+          usedVarieties.delete(variety);
+          usedSignatures.delete(puzzleSignature);
+        }
+      }
+      return false;
     }
-    // Candidate exhaustion is rare, but keep the schedule playable if a pool
-    // cannot provide five distinct families while honoring the hard slots.
-    return selectLineup(dayOffset, available, previous, history);
+
+    if (search(lineupOrder.map((_, slot) => slot))) return selected as DailyPuzzle[];
   }
-  return selected;
+
+  throw new Error('The Daily Challenge candidate pool cannot satisfy its rule variety and cooldown requirements on day ' + dayOffset + ' (previous: ' + [...previousRuleTypes].join(', ') + '; expert candidates: ' + [...groupedByRule(available.Expert)].map(([type, puzzles]) => type + '=' + puzzles.filter((puzzle) => !isShapePuzzle(puzzle) && !puzzle.letterPattern && !blockedSignatures.has(signature(puzzle)) && !previousRuleTypes.has(puzzle.pattern.type)).length).join(', ') + ').');
 }
 
 function selectDiverseWithHistory(day: number, available: Pools): DailyPuzzle[] {
@@ -454,12 +478,28 @@ export function hasDailyComposition(ids: string[]): boolean {
   if (ids.length !== 5) return false;
   const legacy = legacyPools ?? (legacyPools = makePools(true));
   const diverse = diversePools ?? (diversePools = makePools());
-  const byId = new Map([...levels.flatMap((level) => legacy[level]), ...levels.flatMap((level) => diverse[level])].map((puzzle) => [puzzle.id, puzzle]));
-  const puzzlesForIds = ids.map((id) => byId.get(id));
-  if (puzzlesForIds.some((puzzle) => !puzzle)) return false;
-  const hasRequiredDifficultyOrder = puzzlesForIds.every((puzzle, index) => puzzle!.difficulty === lineupOrder[index]);
-  const shapeSlots = puzzlesForIds.flatMap((puzzle, index) => isShapePuzzle(puzzle!) ? [index] : []);
-  return hasRequiredDifficultyOrder && shapeSlots.length === 1 && new Set(ids).size === 5;
+  if (new Set(ids).size !== ids.length) return false;
+
+  const pools = [...levels.flatMap((level) => legacy[level]), ...levels.flatMap((level) => diverse[level])];
+  const candidatesById = ids.map((id) => pools.filter((puzzle) => puzzle.id === id));
+  if (candidatesById.some((candidates) => candidates.length === 0)) return false;
+
+  function findComposition(index: number, selected: DailyPuzzle[], shapeCount: number): boolean {
+    if (shapeCount > 1) return false;
+    if (index === ids.length) {
+      return shapeCount === 1 && selected.every((puzzle, slot) => puzzle.difficulty === lineupOrder[slot]);
+    }
+
+    for (const candidate of candidatesById[index]) {
+      if (candidate.difficulty !== lineupOrder[index]) continue;
+      selected.push(candidate);
+      if (findComposition(index + 1, selected, shapeCount + Number(isShapePuzzle(candidate)))) return true;
+      selected.pop();
+    }
+    return false;
+  }
+
+  return findComposition(0, [], 0);
 }
 
 export function isCurrentDailyIds(date: string, ids: string[]): boolean {

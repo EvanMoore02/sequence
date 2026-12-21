@@ -7,12 +7,10 @@ const ratingLevel=score=>score<=1?'Easy':score<=3?'Medium':score<=5?'Hard':'Expe
 function rateDifficulty(sequence,answer,pattern){
  const values=[...sequence,answer];let score=patternComplexity[pattern.type]??0;
  if(sequence.length===4)score++;
- if(pattern.type==='geometric'&&pattern.factor>=3)score++;
- if(pattern.type==='power'&&pattern.exponent===3)score++;
+ if(pattern.type==='geometric'&&pattern.factor>=3)score+=2;
+ if(pattern.type==='power'&&pattern.exponent===3)score+=3;
  if(pattern.type==='alternating')score++;
  if(pattern.type==='multiply-adjust'){if(pattern.factor>=3)score++;if(pattern.offset!==0)score++}
- const magnitude=Math.max(...values.map(Math.abs));if(magnitude>=1000)score+=2;else if(magnitude>=100)score++;
- if(values.some(value=>value<0))score++;
  const d=values[1]-values[0];if(pattern.type!=='arithmetic'&&values.slice(2).every((value,index)=>value-values[index+1]===d))score++;
  if(pattern.type!=='geometric'&&values[0]!==0&&values[1]%values[0]===0&&values[1]/values[0]>1&&values.slice(2).every((value,index)=>value===values[index+1]*(values[1]/values[0])))score++;
  if(pattern.type!=='fibonacci'&&values.slice(2).every((value,index)=>value===values[index]+values[index+1]))score++;
