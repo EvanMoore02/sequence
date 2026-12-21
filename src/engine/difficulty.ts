@@ -116,11 +116,6 @@ export function rateDifficulty(sequence: number[], answer: number, pattern: Answ
     if (pattern.offset !== 0) score += 1;
   }
 
-  const largestMagnitude = Math.max(...values.map(Math.abs));
-  if (largestMagnitude >= 1000) score += 2;
-  else if (largestMagnitude >= 100) score += 1;
-  if (values.some((value) => value < 0)) score += 1;
-
   score += ambiguityPoints(values, pattern);
   return { score, difficulty: levelFor(score) };
 }

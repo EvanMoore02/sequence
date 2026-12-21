@@ -9,10 +9,12 @@ import { makeDailyLetterPuzzles } from './letterPuzzles';
 const levels: Puzzle['difficulty'][] = ['Easy', 'Medium', 'Hard', 'Expert'];
 const dailyAnchor = Date.UTC(2026, 10, 2);
 const millisecondsPerDay = 86_400_000;
-const cooldownDays = 15;
+const cooldownDays = 30;
 const newSelectorStartDate = '2026-11-26';
-const samplesPerTemplate = 160;
-const minimumCandidateCount: Partial<Record<Puzzle['difficulty'], number>> = { Medium: 16, Hard: 32, Expert: 32 };
+// Keep startup bounded. The pool fill below tops up each difficulty tier to
+// the cooldown requirement, so a large up-front sample per template is wasteful.
+const samplesPerTemplate = 72;
+const minimumCandidateCount: Partial<Record<Puzzle['difficulty'], number>> = { Medium: 30, Hard: 60, Expert: 60 };
 const cache = new Map<string, DailyPuzzle[] | null>();
 const lineupCache = new Map<number, DailyPuzzle[] | null>();
 type DailyLetterPuzzle = Puzzle & { pattern: AnswerPattern; letterPattern: NonNullable<Puzzle['letterPattern']> };
@@ -42,10 +44,11 @@ export function isWithinDailyCooldown(firstDay: number, secondDay: number): bool
 }
 
 function signature(puzzle: DailyPuzzle): string {
+  const visual = puzzle.visualPattern;
   return JSON.stringify([
-    puzzle.visualPattern?.cells ?? puzzle.shapePattern?.sequence ?? puzzle.letterPattern?.sequence ?? puzzle.sequence,
-    puzzle.visualPattern?.choices ?? puzzle.shapePattern?.choices ?? null,
-    puzzle.visualPattern?.answerIndex ?? puzzle.shapePattern?.answer ?? puzzle.letterPattern?.answer ?? puzzle.answer,
+    visual?.cells ?? puzzle.shapePattern?.sequence ?? puzzle.letterPattern?.sequence ?? puzzle.sequence,
+    puzzle.shapePattern?.choices ?? null,
+    visual ? visual.choices[visual.answerIndex] : puzzle.shapePattern?.answer ?? puzzle.letterPattern?.answer ?? puzzle.answer,
   ]);
 }
 
@@ -143,7 +146,7 @@ function makePools(legacy = false): Pools {
     }
   }
 
-  // Keep enough distinct options to cover the 15-day cooldown even when a
+  // Keep enough distinct options to cover the 30-day cooldown even when a
   // template's initial deterministic samples happen to cluster in one level.
   for (const level of ['Medium', 'Hard', 'Expert'] as const) {
     const target = minimumCandidateCount[level]!;
@@ -265,7 +268,7 @@ function selectLineup(dayOffset: number, available: Pools, previous: DailyPuzzle
     const wantsShape = slot === shapeSlot;
     const wantsLetters = positiveModulo(dayOffset, 3) === 2;
     const candidate = pool.find((item) => isShapePuzzle(item) === wantsShape && Boolean(item.letterPattern) === (wantsLetters && slot === 0) && !blocked.has(signature(item)));
-    if (!candidate) throw new Error('The Daily Challenge candidate pool is smaller than its 15-day repeat window.');
+    if (!candidate) throw new Error('The Daily Challenge candidate pool is smaller than its 30-day repeat window.');
     selected.push(candidate);
     blocked.add(signature(candidate));
   }
@@ -292,8 +295,12 @@ function selectDiverseLineup(dayOffset: number, available: Pools, history: Daily
   const usedFamilies = new Set<string>();
   const usedCategoryCounts = new Map<string, number>();
   const usedSignatures = new Set(blockedSignatures);
+  let searchNodes = 0;
+  const maxSearchNodes = 800;
 
   function search(slot: number, visualCount: number, letterCount: number): boolean {
+    searchNodes += 1;
+    if (searchNodes > maxSearchNodes) return false;
     if (slot === lineupOrder.length) return visualCount === 1 && letterCount === (requireLetter ? 1 : 0);
     const pool = available[lineupOrder[slot]];
     const grouped = groupedByFamily(pool);
@@ -337,7 +344,43 @@ function selectDiverseLineup(dayOffset: number, available: Pools, history: Daily
   }
 
   if (!search(0, 0, 0)) {
-    throw new Error('The Daily Challenge candidate pool cannot satisfy its difficulty, visual, letter, cooldown, and unique-family requirements.');
+    // Keep the fallback family-aware. It relaxes category and previous-day
+    // rule preferences before allowing family repeats.
+    for (const allowCategoryRepeat of [false, true]) for (const allowPreviousRuleRepeat of [false, true]) {
+      const fallback: DailyPuzzle[] = [];
+      const fallbackFamilies = new Set<string>();
+      const fallbackCategories = new Set<string>();
+      const fallbackSignatures = new Set(blockedSignatures);
+      let failed = false;
+      for (let slot = 0; slot < lineupOrder.length; slot += 1) {
+        const groups = groupedByFamily(available[lineupOrder[slot]]);
+        const families = [...groups.keys()].filter(family => !fallbackFamilies.has(family)).sort((left, right) =>
+          (recentFamilyCounts.get(left) ?? 0) - (recentFamilyCounts.get(right) ?? 0)
+          || hash(dayOffset + ':fallback:' + slot + ':' + left) - hash(dayOffset + ':fallback:' + slot + ':' + right));
+        let chosen: DailyPuzzle | undefined;
+        for (const family of families) {
+          const candidates = groups.get(family)!.filter(candidate =>
+            !fallbackSignatures.has(signature(candidate))
+            && isShapePuzzle(candidate) === (slot === targetVisualSlot)
+            && Boolean(candidate.letterPattern) === (slot === targetLetterSlot)
+            && (allowPreviousRuleRepeat || isShapePuzzle(candidate) || candidate.letterPattern || !previousRuleTypes.has(candidate.pattern.type))
+            && (allowCategoryRepeat || !fallbackCategories.has(candidate.category)));
+          if (candidates.length) {
+            chosen = candidates[positiveModulo(hash(dayOffset + ':fallback-variant:' + slot + ':' + family), candidates.length)];
+            break;
+          }
+        }
+        if (!chosen) { failed = true; break; }
+        fallback.push(chosen);
+        fallbackFamilies.add(patternFamilyKey(chosen));
+        fallbackCategories.add(chosen.category);
+        fallbackSignatures.add(signature(chosen));
+      }
+      if (!failed) return fallback;
+    }
+    // Candidate exhaustion is rare, but keep the schedule playable if a pool
+    // cannot provide five distinct families while honoring the hard slots.
+    return selectLineup(dayOffset, available, previous, history);
   }
   return selected;
 }

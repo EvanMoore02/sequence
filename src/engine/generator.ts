@@ -118,8 +118,9 @@ const doubling: PuzzleTemplate={id:'doubling-gaps',category:'Differences',genera
  return make('doubling-gaps:'+start+':'+step,'Differences',seq,answer,'Double each difference','The gaps are '+step+', '+2*step+', and '+4*step+'; next add '+8*step+' to get '+answer+'.',[ 'Look at the gaps between terms.','Write down the gaps and compare each one with the gap before it.','The next gap is '+8*step+'.'],{type:'doubling-difference',firstDifference:step});
 }};
 const recurrence: PuzzleTemplate={id:'multiply-adjust',category:'Mixed',generate:rng=>{
- const factor=int(rng,2,4),offset=int(rng,-9,9),start=int(rng,1,8),count=int(rng,4,5),seq=[start];while(seq.length<count)seq.push(seq.at(-1)!*factor+offset);const answer=seq.at(-1)!*factor+offset;
- return make('multiply-adjust:'+start+':'+factor+':'+offset+':'+count,'Mixed',seq,answer,'Multiply by '+factor+' then '+(offset<0?'subtract '+Math.abs(offset):'add '+offset),'Multiply each term by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+': '+seq.slice(0,-1).map((value,index)=>value+' → '+seq[index+1]).join(', ')+'. For the next term, '+seq.at(-1)+' × '+factor+(offset<0?' − '+Math.abs(offset):' + '+offset)+' = '+answer+'.',[ 'Check whether multiplication is involved.','Compare each term with the multiplied previous term; what consistent adjustment remains?','Multiply by '+factor+(offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+', giving '+answer+'.'],{type:'multiply-adjust',factor,offset});
+ const factor=int(rng,2,4),start=int(rng,1,8),count=int(rng,4,5);let offset=int(rng,-9,9);if(start*factor+offset===start)offset+=1;const seq=[start];while(seq.length<count)seq.push(seq.at(-1)!*factor+offset);const answer=seq.at(-1)!*factor+offset;
+ const adjustment=offset===0?'':offset<0?' and subtract '+Math.abs(offset):' and add '+offset,arithmetic=offset===0?'':offset<0?' − '+Math.abs(offset):' + '+offset;
+ return make('multiply-adjust:'+start+':'+factor+':'+offset+':'+count,'Mixed',seq,answer,'Multiply by '+factor+adjustment,'Multiply each term by '+factor+adjustment+': '+seq.slice(0,-1).map((value,index)=>value+' → '+seq[index+1]).join(', ')+'. For the next term, '+seq.at(-1)+' × '+factor+arithmetic+' = '+answer+'.',[ 'Check whether multiplication is involved.','Compare each term with the multiplied previous term; what consistent adjustment remains?','Multiply by '+factor+adjustment+', giving '+answer+'.'],{type:'multiply-adjust',factor,offset});
 }};
 const factorial: PuzzleTemplate={id:'factorial',category:'Recursive',generate:rng=>{
  const start=int(rng,1,3),fact=(n:number)=>{let x=1;for(let i=2;i<=n;i++)x*=i;return x},seq=Array.from({length:4},(_,i)=>fact(start+i)),answer=fact(start+4);
@@ -144,8 +145,9 @@ const lookAndSay: PuzzleTemplate={id:'look-and-say',category:'Look-and-say',gene
 const weightedRecurrence: PuzzleTemplate={id:'weighted-recurrence',category:'Weighted recurrence',generate:rng=>{
  const first=int(rng,1,6),second=int(rng,2,9),factor=int(rng,2,3),offset=int(rng,-4,5),count=int(rng,4,5),terms=[first,second];
  while(terms.length<count+1)terms.push(terms.at(-1)!*factor+terms.at(-2)!+offset);
- const adjustment=offset<0?' - '+Math.abs(offset):' + '+offset;
- return make('weighted-recurrence:'+first+':'+second+':'+factor+':'+offset+':'+count,'Weighted recurrence',terms.slice(0,count),terms[count],'Multiply the previous term and combine the term before it','Each new term is '+factor+' times the previous term plus the term before that'+(offset===0?'':adjustment)+'; the next term is '+terms[count]+'.',['Each term depends on the two terms before it.','Test how the previous two terms contribute to the next term.','Calculate '+factor+' x '+terms[count-1]+' + '+terms[count-2]+(offset<0?' - '+Math.abs(offset):' + '+offset)+' to get '+terms[count]+'.'],{type:'weighted-recurrence',factor,offset});
+ const adjustment=offset===0?'':offset<0?' − '+Math.abs(offset):' + '+offset;
+ const equation=factor+' × '+terms[count-1]+' + '+terms[count-2]+adjustment+' = '+terms[count];
+ return make('weighted-recurrence:'+first+':'+second+':'+factor+':'+offset+':'+count,'Weighted recurrence',terms.slice(0,count),terms[count],'Multiply the previous term by '+factor+', then add the term before it'+(offset===0?'':offset<0?' and subtract '+Math.abs(offset):' and add '+offset),'Multiply the previous term by '+factor+', add the term before it'+(offset===0?'':offset<0?', then subtract '+Math.abs(offset):', then add '+offset)+'. The next term is '+equation+'.',['Each term depends on the two terms before it.','Multiply the previous term by '+factor+', then add the term before it'+(offset===0?'':offset<0?' and subtract '+Math.abs(offset):' and add '+offset)+'.','Calculate '+equation+'.'],{type:'weighted-recurrence',factor,offset});
 }};
 const reverseAdd: PuzzleTemplate={id:'reverse-add',category:'Digit operations',generate:rng=>{
  const start=int(rng,11,49),count=5,terms=[start];while(terms.length<count+1)terms.push(terms.at(-1)!+reverseDigitValue(terms.at(-1)!));
@@ -172,7 +174,8 @@ const modularCycle: PuzzleTemplate={id:'modular-cycle',category:'Number patterns
 const digitSum: PuzzleTemplate={id:'digit-sum',category:'Digit operations',generate:rng=>{
  const start=int(rng,14,48),count=5,terms=[start],sumDigits=(n:number)=>String(n).split('').reduce((sum,digit)=>sum+Number(digit),0);
  while(terms.length<count+1)terms.push(terms.at(-1)!+sumDigits(terms.at(-1)!));
- return make('digit-sum:'+start,'Digit operations',terms.slice(0,count),terms[count],'Add the digits of each term','Add the digits of '+terms[count-1]+' ('+sumDigits(terms[count-1])+') to get '+terms[count]+'.',['Look at the digits inside each number.','Add the digits of a term and compare that sum with the next step.','Add '+sumDigits(terms[count-1])+' to '+terms[count-1]+'.'],{type:'digit-sum',step:1});
+ const steps=terms.slice(0,count).map((term,index)=>term+' + ('+String(term).split('').join(' + ')+') = '+terms[index+1]).join('; ');
+ return make('digit-sum:'+start,'Digit operations',terms.slice(0,count),terms[count],'Add the sum of the digits','Add each term’s digit sum to the term: '+steps+'.',['Look at the digits inside each number.','Add the digits of a term and compare that sum with the next step.','Add the digit sum of '+terms[count-1]+' to '+terms[count-1]+' to get '+terms[count]+'.'],{type:'digit-sum',step:1});
 }};
 const tribonacci: PuzzleTemplate={id:'tribonacci',category:'Recursive',generate:rng=>{
  const first=int(rng,1,2),second=int(rng,1,3),third=int(rng,1,4),terms=[first,second,third];while(terms.length<6)terms.push(terms.at(-1)!+terms.at(-2)!+terms.at(-3)!);
@@ -413,8 +416,17 @@ const shapePattern: PuzzleTemplate={id:'visual-matrix',category:'Visual reasonin
  return {...p,difficulty:rating.difficulty,difficultyScore:rating.score,visualPattern:{cells:visual.cells,choices:visual.choices,answerIndex,missingIndex:visual.missingIndex,rows:visual.rows,columns:visual.columns,family:visual.family,ruleTypes:visual.ruleTypes,taskFormat:visual.taskFormat}};
 }};
 export const templates:PuzzleTemplate[]=[arithmetic,missingMiddle,oddTerm,geometric,powers,fibonacci,differences,doubling,recurrence,factorial,primes,triangular,polygonal,lookAndSay,weightedRecurrence,reverseAdd,digitSum,digitProduct,collatz,primeGaps,modularCycle,tribonacci,lucas,pell,alternatingSteps,alternatingOperations,interleaved,decreasingDifferences,shapePattern];
-// Alternating operations are less frequent than other templates in random play.
-const randomPlayTemplates=templates.flatMap(template=>template.id==='alternating-operations'?[template]:[template,template]);
+function templateFamily(id:string):string{
+ if(id==='arithmetic'||id==='missing-middle'||id==='odd-term')return 'arithmetic';
+ if(id==='differences'||id==='doubling-gaps'||id==='decreasing-differences')return 'difference-patterns';
+ if(id==='fibonacci'||id==='tribonacci'||id==='lucas'||id==='pell'||id==='weighted-recurrence')return 'recurrences';
+ return id;
+}
+function familyFromPuzzleId(id:string):string{
+ const [templateId,detail]=id.split(':');
+ return templateId==='visual-matrix'?'visual:'+detail:templateFamily(templateId);
+}
+const randomPlayTemplates=templates;
 const categoryCache=new Map<PracticeDifficulty,string[]>();
 export function getPracticeCategories(difficulty:PracticeDifficulty):string[]{
  const cached=categoryCache.get(difficulty);if(cached)return cached;
@@ -431,18 +443,23 @@ export function getPracticeCategories(difficulty:PracticeDifficulty):string[]{
 }
 export function generatePuzzle(difficulty:PracticeDifficulty,recentIds:string[]=[],rng:()=>number=Math.random,category?:string){
  const recent=new Set(recentIds.slice(-30));
- const recentTemplates=new Set(recentIds.slice(-4).map(id=>id.split(':',1)[0]));
+ const recentFamilies=new Set(recentIds.slice(-8).map(familyFromPuzzleId));
+ const candidates=category?randomPlayTemplates.filter(template=>template.category===category):randomPlayTemplates;
+ if(!candidates.length)throw new Error('No puzzle templates are available for '+category+'.');
+ const grouped=new Map<string,PuzzleTemplate[]>();
+ for(const template of candidates){const family=templateFamily(template.id),group=grouped.get(family)??[];group.push(template);grouped.set(family,group)}
  let fallback:GeneratedPuzzle|undefined;
  for(let attempt=0;attempt<1000;attempt++){
-  const candidates=category?randomPlayTemplates.filter(template=>template.category===category):randomPlayTemplates;
-  if(!candidates.length)throw new Error('No puzzle templates are available for '+category+'.');
-  const template=candidates[int(rng,0,candidates.length-1)],puzzle=template.generate(rng);
+  const freshFamilies=[...grouped.keys()].filter(family=>!recentFamilies.has(family));
+  const eligibleFamilies=freshFamilies.length?freshFamilies:[...grouped.keys()];
+  const family=eligibleFamilies[int(rng,0,eligibleFamilies.length-1)],familyTemplates=grouped.get(family)!;
+  const template=familyTemplates[int(rng,0,familyTemplates.length-1)],puzzle=template.generate(rng);
   if(!puzzle.sequence.every(safe)||!safe(puzzle.answer))continue;
   if(difficulty==='All'&&puzzle.difficulty==='Easy')continue;
   if(difficulty!=='All'&&puzzle.difficulty!==ratingForPlayerDifficulty[difficulty])continue;
   if(recent.has(puzzle.id))continue;
   if(!fallback)fallback=puzzle;
-  if(!recentTemplates.has(template.id))return puzzle;
+  if(!recentFamilies.has(familyFromPuzzleId(puzzle.id)))return puzzle;
  }
  if(fallback)return fallback;
  throw new Error('No puzzle templates can currently generate a '+difficulty+' puzzle.');
