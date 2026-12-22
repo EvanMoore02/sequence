@@ -52,7 +52,12 @@ async function getTodayAnswers(page: Page) {
     ]);
     const puzzles = dailyPuzzles(date);
     if (!puzzles) throw new Error(`Daily puzzles unavailable for ${date}`);
-    return puzzles.map((puzzle) => ({ answers: missingTerms(puzzle), difficulty: puzzle.difficulty, isLetter: Boolean(puzzle.letterPattern) }));
+    return puzzles.map((puzzle) => ({
+      answers: missingTerms(puzzle),
+      difficulty: puzzle.difficulty,
+      isLetter: Boolean(puzzle.letterPattern),
+      visualAnswerIndex: puzzle.visualPattern?.answerIndex ?? null,
+    }));
   });
 }
 
@@ -88,7 +93,7 @@ test('first visit shows the guide and Help can reopen it', async ({ page }) => {
   await page.reload();
   const guide = page.getByRole('dialog', { name: 'How to play' });
   await expect(guide).toBeVisible();
-  await expect(guide).toContainText('skipping gives 0');
+  await expect(guide).toContainText('Skipping gives 0');
   await guide.getByRole('button', { name: /got it/i }).click();
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(guide).toBeVisible();
@@ -120,14 +125,17 @@ test('Daily Challenge resumes, follows the difficulty order, and shows results',
   await expect(page.locator('.difficulty')).toHaveCount(0);
 
   // Make one incorrect attempt, reload, and confirm the saved run resumes in place.
-  if (puzzles[0].isLetter) {
+  if (puzzles[0].visualAnswerIndex !== null) {
+    const wrongOption = String.fromCharCode(65 + ((puzzles[0].visualAnswerIndex + 1) % 8));
+    await page.getByRole('button', { name: new RegExp('^Option ' + wrongOption + ':') }).click();
+  } else if (puzzles[0].isLetter) {
     await page.getByLabel('Your answer').fill(puzzles[0].answers[0] === 'Z' ? 'A' : 'Z');
   } else {
     const wrongAnswers = [...puzzles[0].answers] as number[];
     wrongAnswers[0] += 1;
     await page.getByLabel('Your answer').fill(wrongAnswers.join(', '));
   }
-  await page.getByRole('button', { name: /submit answer/i }).click();
+  await page.getByRole('button', { name: /submit (answer|selected figure)/i }).click();
   await expect(page.getByRole('status')).toContainText('Not quite');
   await expect(page.locator('.attempts .spent')).toHaveCount(1);
   await page.reload();
