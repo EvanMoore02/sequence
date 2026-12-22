@@ -95,6 +95,8 @@ test('first visit shows the guide and Help can reopen it', async ({ page }) => {
   await expect(guide).toBeVisible();
   await expect(guide).toContainText('Skipping gives 0');
   await guide.getByRole('button', { name: /got it/i }).click();
+  const mobileMenu = page.getByRole('button', { name: 'Open navigation menu' });
+  if (await mobileMenu.isVisible()) await mobileMenu.click();
   await page.getByRole('button', { name: 'How to play' }).click();
   await expect(guide).toBeVisible();
 });
@@ -136,7 +138,7 @@ test('Daily Challenge resumes, follows the difficulty order, and shows results',
     await page.getByLabel('Your answer').fill(wrongAnswers.join(', '));
   }
   await page.getByRole('button', { name: /submit (answer|selected figure)/i }).click();
-  await expect(page.getByRole('status')).toContainText('Not quite');
+  await expect(page.locator('.notice[role="status"]')).toContainText('Not quite');
   await expect(page.locator('.attempts .spent')).toHaveCount(1);
   await page.reload();
   await page.getByRole('button', { name: /continue challenge/i }).click();
